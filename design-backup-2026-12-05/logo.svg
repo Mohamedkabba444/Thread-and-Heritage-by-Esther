@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 76" role="img" aria-label="Thread and Heritage by Esther">
+  <!-- Mark: a woven, kente-style diamond with a stitched border -->
+  <svg x="0" y="10" width="56" height="56" viewBox="0 0 64 64">
+    <clipPath id="weave"><rect x="15" y="15" width="34" height="34" rx="5" transform="rotate(45 32 32)"/></clipPath>
+    <rect x="10.5" y="10.5" width="43" height="43" rx="8" transform="rotate(45 32 32)" fill="none" stroke="#1e2a26" stroke-width="1.6" stroke-dasharray="3.2 2.6" stroke-linecap="round"/>
+    <g clip-path="url(#weave)">
+      <rect width="64" height="64" fill="#17372f"/>
+      <g fill="#b85f45"><rect y="22" width="64" height="5"/><rect y="37" width="64" height="5"/><rect x="22" width="5" height="22"/><rect x="22" y="27" width="5" height="10"/><rect x="22" y="42" width="5" height="22"/><rect x="37" width="5" height="22"/><rect x="37" y="27" width="5" height="10"/><rect x="37" y="42" width="5" height="22"/></g>
+      <rect y="30.5" width="64" height="3" fill="#d9a441"/>
+      <g fill="#d9a441"><rect x="30.5" width="3" height="30.5"/><rect x="30.5" y="33.5" width="3" height="30.5"/></g>
+    </g>
+  </svg>
+  <text x="62" y="36" font-family="Georgia,serif" font-size="21" font-weight="600" letter-spacing="-.7" fill="#1e2a26">Thread &amp; Heritage</text>
+  <path d="M63 47h18" stroke="#b85f45" stroke-width="2"/>
+  <text x="89" y="52" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2.7" fill="#1e2a26">BY ESTHER</text>
+</svg>

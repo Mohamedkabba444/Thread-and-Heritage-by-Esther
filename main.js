@@ -1,6 +1,18 @@
 (function(){
 const $=s=>document.querySelector(s);
 const wa=t=>`https://wa.me/${SITE.whatsapp}${t?"?text="+encodeURIComponent(t):""}`;
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+let PRODUCTS=[];
+let selectedCategory="All",customProduct=null;
+const readyToShip=product=>productHasFulfillment(product,"Ready-to-Ship");
+const customMade=product=>productHasFulfillment(product,"Custom-Made");
+const canRequestCustom=product=>["Handmade Crochet","Sewn African Fabrics"].includes(product.category);
+function availabilityText(product){
+  const statuses=[];
+  if(readyToShip(product))statuses.push(product.quantity>0?`${product.quantity} available · Ready-to-Ship`:"Sold out · 0 available");
+  if(customMade(product))statuses.push("Custom-Made available");
+  return statuses.join(" · ")||"Availability not specified";
+}
 
 let revealObserver;
 function observeReveals(){
@@ -25,9 +37,9 @@ function art(p,i){
     rib:`<path d="M5 0v20M15 0v20" stroke="${b}" stroke-width="4" stroke-linecap="round" opacity=".85"/>`,
     mesh:`<path d="M0 10h20M10 0v20" stroke="${b}" stroke-width="2.5"/><circle cx="10" cy="10" r="3" fill="${b}"/>`};
   const size=pattern==="v"?"14 28":"20 20";
-  return `<svg class="art" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Decorative yarn pattern for ${p.name}."><defs><pattern id="${id}" width="${size.split(" ")[0]}" height="${size.split(" ")[1]}" patternUnits="userSpaceOnUse">${pats[pattern]||pats.granny}</pattern></defs><rect width="320" height="240" fill="${a}"/><rect width="320" height="240" fill="url(#${id})"/></svg>`;
+  return `<svg class="art" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Decorative yarn pattern for ${escapeHtml(p.name)}."><defs><pattern id="${id}" width="${size.split(" ")[0]}" height="${size.split(" ")[1]}" patternUnits="userSpaceOnUse">${pats[pattern]||pats.granny}</pattern></defs><rect width="320" height="240" fill="${a}"/><rect width="320" height="240" fill="url(#${id})"/></svg>`;
 }
-const photo=(p,i)=>`<img class="art" src="${p.photo}" alt="${p.alt||p.name}" data-product-index="${i}" loading="lazy">`;
+const photo=(p,i)=>`<img class="art" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.alt||p.name)}" data-product-index="${i}" width="600" height="600" loading="lazy" decoding="async">`;
 function addImageFallback(image,index=-1){
   image.addEventListener("error",()=>{
     const product=PRODUCTS[index]||{name:"Handmade crochet"};
@@ -39,297 +51,347 @@ document.querySelectorAll("img[src^='assets/']").forEach(image=>{
 });
 
 /* shop */
-const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
+function updateFilterOptions(){
+  for(const [selector,field,label] of [["#filterSize","size","All sizes"],["#filterFabric","fabricType","All fabric types"]]){
+    const select=$(selector),previous=select.value,values=new Map();
+    PRODUCTS.forEach(product=>{
+      const value=typeof product[field]==="string"?product[field].trim():"";
+      if(value&&!(field==="size"&&/^size not specified$/i.test(value)))values.set(value.toLocaleLowerCase(),values.get(value.toLocaleLowerCase())||value);
+    });
+    const option=document.createElement("option");option.value="";option.textContent=label;
+    select.replaceChildren(option,...[...values.values()].sort((a,b)=>a.localeCompare(b)).map(value=>{
+      const item=document.createElement("option");item.value=value;item.textContent=value;return item;
+    }));
+    select.value=[...select.options].some(item=>item.value===previous)?previous:"";
+  }
+}
 function show(cat){
-  $("#products").innerHTML=PRODUCTS.map((p,i)=>({p,i})).filter(o=>cat==="All"||o.p.cat===cat).map(({p,i})=>`
-  <article class="prod reveal">${p.photo?photo(p,i):art(p,i)}<div class="body"><h3>${p.name}</h3><p>${p.desc}</p><p class="mat">Materials: ${p.materials}</p>
-  <div class="price"><span>${typeof p.price==="number"?SITE.currency+p.price:"from "+SITE.currency+String(p.price).replace("from ","")}<small> sample price</small></span><div class="prod-actions"><button class="detail-button" type="button" data-detail="${i}">Details</button><a class="btn btn-sm" href="#order" data-item="${p.name}">Order</a></div></div></div></article>`).join("");
+  selectedCategory=cat;
+  const canShip=product=>readyToShip(product)&&product.quantity>0;
+  const filters={category:cat,size:$("#filterSize").value,availability:$("#filterAvailability").value,fabricType:$("#filterFabric").value};
+  const query=$("#shopSearch").value.trim().toLocaleLowerCase(),sort=$("#shopSort").value;
+  const matchesQuery=p=>!query||[p.name,p.cat,p.category,p.fabricType,p.desc].some(value=>String(value||"").toLocaleLowerCase().includes(query));
+  const filtered=PRODUCTS.map((p,i)=>({p,i})).filter(({p})=>productMatchesFilters(p,filters)&&matchesQuery(p));
+  const rank=p=>canShip(p)?0:customMade(p)?1:2;
+  const sorters={available:(a,b)=>rank(a.p)-rank(b.p),"price-asc":(a,b)=>a.p.price-b.p.price,"price-desc":(a,b)=>b.p.price-a.p.price,name:(a,b)=>a.p.name.localeCompare(b.p.name)};
+  if(sorters[sort])filtered.sort((a,b)=>sorters[sort](a,b)||a.i-b.i);
+  const active=["#filterSize","#filterAvailability","#filterFabric"].filter(selector=>$(selector).value).length;
+  $("#refineCount").hidden=!active;$("#refineCount").textContent=active?String(active):"";
+  $("#filterResult").textContent=`${filtered.length} ${filtered.length===1?"piece":"pieces"}${query?` matching “${$("#shopSearch").value.trim()}”`:""}`;
+  const money=p=>`${escapeHtml(SITE.currency)}${Number.isInteger(p.price)?p.price:p.price.toFixed(2)}`;
+  const stockLabel=p=>canShip(p)?`${p.quantity} in stock`:customMade(p)?"Made to order":"Sold out";
+  const stockTone=p=>canShip(p)?"badge--success":customMade(p)?"badge--info":"badge--critical";
+  $("#products").innerHTML=filtered.map(({p,i})=>`
+  <article class="prod reveal${canShip(p)||customMade(p)?"":" prod--soldout"}">
+    <div class="prod-media"><button class="product-image-button" type="button" data-detail="${i}" aria-label="View ${escapeHtml(p.name)} details">${p.photo?photo(p,i):art(p,i)}</button><span class="badge ${stockTone(p)} prod-badge">${escapeHtml(stockLabel(p))}</span>${p.video?`<span class="prod-video-tag"><span class="play-icon" aria-hidden="true"></span>Video</span>`:""}</div>
+    <div class="body">
+      <p class="prod-cat">${escapeHtml(p.cat||p.category)}</p>
+      <h3><button class="product-title-button" type="button" data-detail="${i}">${escapeHtml(p.name)}</button></h3>
+      <p class="prod-price">${money(p)}${p.unit&&p.unit!=="piece"?`<small> per ${escapeHtml(p.unit)}</small>`:""}</p>
+      ${canShip(p)?`<button class="btn btn--outline add-to-cart" type="button" data-add="${i}">Add to cart</button>`:customMade(p)&&canRequestCustom(p)?`<button class="btn btn--outline" type="button" data-request="${i}">Request this piece</button>`:""}
+    </div>
+  </article>`).join("")||`<div class="empty-state"><h3>No pieces match these filters</h3><p>Try another category or clear the filters to see the whole collection.</p><div class="empty-actions"><button class="btn btn--outline" type="button" data-clear-filters>Clear filters</button><button class="btn" type="button" data-open-custom>Request a custom piece</button></div></div>`;
+  $("#products").removeAttribute("aria-busy");
+  $("#products").querySelector("[data-clear-filters]")?.addEventListener("click",()=>$("#clearRefinements").click());
+  $("#products").querySelector("[data-open-custom]")?.addEventListener("click",()=>openCustomRequest());
+  $("#products").querySelectorAll("[data-request]").forEach(button=>{button.onclick=()=>openCustomRequest(PRODUCTS[Number(button.dataset.request)]);});
   $("#products").querySelectorAll("img[data-product-index]").forEach(image=>addImageFallback(image,Number(image.dataset.productIndex)));
-  document.querySelectorAll("[data-item]").forEach((a,index)=>{
-    a.style.setProperty("--reveal-delay",`${Math.min(index,3)*70}ms`);
-    a.onclick=()=>{
-      $("#f-piece").value=a.dataset.item;
-      $("#f-piece").dispatchEvent(new Event("change"));
-      $("#f-item").value="I'd like a custom "+a.dataset.item+". ";
-      $("#selectedChoiceText").textContent=a.dataset.item+" selected";
-      $("#selectedChoice").hidden=false;
-      $("#order").scrollIntoView({behavior:"smooth",block:"start"});
-      setTimeout(()=>$("#colorSwatches .swatch").focus({preventScroll:true}),650);
-    };
-  });
-  document.querySelectorAll("[data-detail]").forEach(button=>{
-    button.onclick=()=>{
-      const productIndex=Number(button.dataset.detail), p=PRODUCTS[productIndex];
-      $("#productContent").innerHTML=`<div class="product-layout"><img src="${p.photo}" alt="${p.alt||p.name}" data-product-index="${productIndex}" width="800" height="800"><div class="product-info"><p class="eyebrow">${p.cat}</p><h2>${p.name}</h2><p>${p.desc}</p><dl><dt>Fibre</dt><dd>${p.fibre}</dd><dt>Size</dt><dd>${p.size}</dd><dt>Care</dt><dd>${p.care}</dd><dt>Allergens</dt><dd>${p.allergens}</dd></dl><a class="btn" href="#order" data-modal-order="${p.name}">Choose this piece</a></div></div>`;
-      addImageFallback($("#productContent img"),productIndex);
-      $("#productDialog").showModal();
-      document.querySelector("[data-modal-order]").onclick=()=>{
-        $("#productDialog").close();
-        $("#f-piece").value=p.name;
-        $("#f-piece").dispatchEvent(new Event("change"));
-        $("#f-item").value="I'd like a custom "+p.name+". ";
-        $("#selectedChoiceText").textContent=p.name+" selected";
-        $("#selectedChoice").hidden=false;
-        $("#order").scrollIntoView({behavior:"smooth",block:"start"});
-      };
-    };
-  });
+  document.querySelectorAll("[data-detail]").forEach(button=>{button.onclick=()=>openProductDetails(Number(button.dataset.detail));});
   document.querySelectorAll("#filters .chip").forEach(c=>c.setAttribute("aria-pressed",c.textContent===cat));
   observeReveals();
 }
-$("#filters").innerHTML=cats.map(c=>`<button class="chip" type="button">${c}</button>`).join("");
+/* Product details dialog; also opened from the chat's product suggestions. */
+function openProductDetails(productIndex){
+  const p=PRODUCTS[productIndex];
+  if(!p)return;
+  const images=p.images&&p.images.length?p.images:[p.photo];
+  $("#productContent").innerHTML=`<div class="product-layout"><div class="product-gallery"><div class="product-stage"><img class="product-main-image" src="${escapeHtml(images[0])}" alt="${escapeHtml(p.alt||p.name)}" width="800" height="800">${p.video?`<video class="product-video" hidden controls playsinline preload="none" poster="${escapeHtml(images[0])}" aria-label="Video of ${escapeHtml(p.name)}"></video>`:""}</div>${images.length>1||p.video?`<div class="gallery-thumbnails" role="group" aria-label="Product photos and video">${images.map((url,index)=>`<button type="button" class="gallery-thumb" data-image="${index}" aria-label="View photo ${index+1} of ${images.length}" aria-pressed="${index===0}"><img src="${escapeHtml(url)}" alt="" loading="lazy"></button>`).join("")}${p.video?`<button type="button" class="gallery-thumb gallery-thumb--video" data-video aria-label="Play video" aria-pressed="false"><img src="${escapeHtml(images[0])}" alt="" loading="lazy"><span class="play-icon" aria-hidden="true"></span></button>`:""}</div>`:""}</div><div class="product-info"><p class="eyebrow">${escapeHtml(p.category)} · ${escapeHtml(p.cat)}</p><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.desc)}</p><dl><dt>Availability</dt><dd>${escapeHtml(availabilityText(p))}</dd>${p.unit&&p.unit!=="piece"?`<dt>Selling unit</dt><dd>${escapeHtml(p.unit)} · ${escapeHtml(SITE.currency)}${Number.isInteger(p.price)?p.price:p.price.toFixed(2)} per ${escapeHtml(p.unit)}</dd>`:""}<dt>Materials</dt><dd>${escapeHtml(p.fibre)}</dd><dt>Size</dt><dd>${escapeHtml(p.size)}</dd>${p.gender?`<dt>Gender / intended wearer</dt><dd>${escapeHtml(p.gender)}</dd>`:""}<dt>Care</dt><dd>${escapeHtml(p.care)}</dd><dt>Allergens</dt><dd>${escapeHtml(p.allergens)}</dd></dl></div></div>`;
+  const mainImage=$("#productContent .product-main-image");
+  if(p.fabricType){
+    const details=$("#productContent .product-info dl"),sizeLabel=[...details.children].find(element=>element.tagName==="DT"&&element.textContent==="Size");
+    const label=document.createElement("dt"),value=document.createElement("dd");
+    label.textContent="Fabric type";value.textContent=p.fabricType;details.insertBefore(label,sizeLabel);details.insertBefore(value,sizeLabel);
+  }
+  const info=$("#productContent .product-info"),actions=document.createElement("div");actions.className="product-actions";
+  const price=document.createElement("p");price.className="product-price";price.textContent=`${SITE.currency}${Number.isInteger(p.price)?p.price:p.price.toFixed(2)}${p.unit&&p.unit!=="piece"?` per ${p.unit}`:""}`;
+  info.querySelector("h2").after(price);
+  if(readyToShip(p)&&p.quantity>0){
+    const addButton=document.createElement("button");
+    addButton.type="button";addButton.className="btn btn--lg add-to-cart";addButton.dataset.add=String(productIndex);addButton.textContent="Add to cart";
+    addButton.addEventListener("click",()=>$("#productDialog").close());
+    actions.append(addButton);
+  }
+  if(canRequestCustom(p)){
+    const requestButton=document.createElement("button");
+    requestButton.type="button";requestButton.className="btn btn--lg btn--outline";requestButton.textContent="Request a different size or fit";
+    requestButton.onclick=()=>{$("#productDialog").close();openCustomRequest(p);};
+    actions.append(requestButton);
+  }
+  if(actions.children.length)info.querySelector("dl").before(actions);
+  mainImage.onerror=()=>{mainImage.onerror=null;mainImage.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art(p,productIndex));};
+  const productVideo=$("#productContent .product-video");
+  const showVideo=play=>{
+    if(!productVideo)return;
+    // The video is only downloaded once a shopper asks for it.
+    if(!productVideo.getAttribute("src"))productVideo.src=p.video;
+    mainImage.hidden=true;productVideo.hidden=false;
+    $("#productContent").querySelectorAll(".gallery-thumb").forEach(item=>item.setAttribute("aria-pressed",String(item.hasAttribute("data-video"))));
+    if(play)productVideo.play().catch(()=>{});
+  };
+  $("#productDialog").addEventListener("close",()=>productVideo?.pause(),{once:true});
+  $("#productContent").querySelectorAll(".gallery-thumb").forEach(thumb=>{
+    thumb.onclick=()=>{
+      if(thumb.hasAttribute("data-video"))return showVideo(true);
+      if(productVideo){productVideo.pause();productVideo.hidden=true;mainImage.hidden=false;}
+      const index=Number(thumb.dataset.image);
+      mainImage.onerror=()=>{mainImage.onerror=null;mainImage.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art(p,productIndex));};
+      mainImage.src=images[index];
+      mainImage.alt=`${p.alt||p.name} (${index+1} of ${images.length})`;
+      $("#productContent").querySelectorAll(".gallery-thumb").forEach(item=>item.setAttribute("aria-pressed",String(item===thumb)));
+    };
+  });
+  $("#productDialog").showModal();
+}
 $("#filters").onclick=e=>{if(e.target.classList.contains("chip"))show(e.target.textContent)};
-show("All");
+["#filterSize","#filterAvailability","#filterFabric"].forEach(selector=>{$(selector).onchange=()=>show(selectedCategory);});
+let searchTimer=null;
+$("#shopSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>show(selectedCategory),150);});
+$("#shopSort").onchange=()=>show(selectedCategory);
+$("#clearRefinements").onclick=()=>{
+  ["#filterSize","#filterAvailability","#filterFabric"].forEach(selector=>{$(selector).value="";});
+  $("#shopSearch").value="";
+  show("All");
+};
+window.addEventListener("store-catalog-refreshed",event=>{
+  PRODUCTS=event.detail;
+  updateFilterOptions();
+  show(selectedCategory);
+});
+fetch("/api/products",{headers:{"Accept":"application/json"}})
+  .then(response=>{if(!response.ok)throw new Error("The collection could not be loaded.");return response.json();})
+  .then(products=>{
+    if(!Array.isArray(products))throw new Error("The collection data is invalid.");
+    PRODUCTS=products;
+    window.storeCatalog=products; /* lets cart.js pick up the catalog if it starts after this event */
+    window.dispatchEvent(new CustomEvent("store-catalog-loaded",{detail:products}));
+    updateFilterOptions();
+    const cats=["All",...new Set(PRODUCTS.flatMap(p=>[p.category,p.cat]))];
+    $("#filters").innerHTML=cats.map(c=>`<button class="chip" type="button">${escapeHtml(c)}</button>`).join("");
+    show("All");
+  })
+  .catch(error=>{console.error(error);$("#products").removeAttribute("aria-busy");$("#filterResult").textContent="";$("#products").innerHTML=`<div class="empty-state"><h3>The collection could not be loaded</h3><p>Please check your connection and try again.</p><button class="btn" type="button" data-reload>Try again</button></div>`;$("#products [data-reload]").onclick=()=>location.reload();});
+
+let customSending=false;
+function openCustomRequest(product=null){
+  customProduct=product;
+  const form=$("#customForm");form.reset();
+  form.elements.customCategory.value=product?product.category:"";
+  form.elements.customDesign.required=!product;
+  $("#customDesignHint").textContent=product?"Optional for a piece from the collection.":"";
+  $("#customProduct").hidden=!product;
+  $("#customProduct").textContent=product?`Inspired by: ${product.name}`:"";
+  form.hidden=false;$("#customNext").hidden=true;$("#customSubmit").disabled=true;
+  $("#customMessage").textContent="Checking request availability...";
+  $("#customDialog").showModal();
+  fetch("/api/custom-requests/status").then(response=>{
+    if(!response.ok)throw new Error("Custom request availability could not be checked.");
+    return response.json();
+  }).then(status=>{
+    $("#customSubmit").disabled=!status.enabled;
+    $("#customMessage").textContent=status.enabled?"":"Custom requests are not configured yet. Please contact the shop.";
+  }).catch(error=>{console.error(error);$("#customMessage").textContent="Custom request availability could not be checked. Please try again later.";});
+}
+$("#openCustomRequest").onclick=()=>openCustomRequest();
+document.querySelectorAll("[data-open-custom-request]").forEach(button=>{button.onclick=()=>openCustomRequest();});
+document.querySelectorAll("[data-shop-category]").forEach(link=>{
+  link.addEventListener("click",()=>{
+    ["#filterSize","#filterAvailability","#filterFabric"].forEach(selector=>{$(selector).value="";});
+    if(PRODUCTS.length)show(link.dataset.shopCategory);
+  });
+});
+$("#customClose").onclick=()=>{if(!customSending)$("#customDialog").close();};
+$("#customDialog").addEventListener("cancel",event=>{if(customSending)event.preventDefault();});
+$("#customDialog").addEventListener("click",event=>{if(!customSending&&event.target===event.currentTarget)event.currentTarget.close();});
+const readCustomFile=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve({type:file.type,data:reader.result.split(",")[1]});
+  reader.onerror=()=>reject(new Error("A file could not be read. Please choose it again."));
+  reader.readAsDataURL(file);
+});
+$("#customForm").onsubmit=async event=>{
+  event.preventDefault();
+  if(customSending)return;
+  const form=event.currentTarget,files=[...form.elements.customMedia.files];
+  if(!form.elements.customName.value.trim()||!form.elements.customMeasurements.value.trim()||(!customProduct&&!form.elements.customDesign.value.trim())){
+    $("#customMessage").textContent="Please provide the requested details.";
+    return;
+  }
+  if(files.length>4||files.reduce((sum,file)=>sum+file.size,0)>15*1024*1024){
+    $("#customMessage").textContent="Choose up to 4 files totaling 15 MB or less.";
+    return;
+  }
+  const request={
+    name:form.elements.customName.value.trim(),email:form.elements.customEmail.value.trim(),
+    category:form.elements.customCategory.value,product:customProduct?`${customProduct.name} (product ID: ${customProduct.id})`:"",
+    design:form.elements.customDesign.value.trim(),measurements:form.elements.customMeasurements.value.trim(),media:[]
+  };
+  customSending=true;$("#customFields").disabled=true;$("#customClose").disabled=true;
+  $("#customMessage").textContent="Sending your request...";
+  try{
+    for(const file of files)request.media.push(await readCustomFile(file));
+    const response=await fetch("/api/custom-requests",{method:"POST",headers:{"Content-Type":"application/json","X-Custom-Request":"1"},body:JSON.stringify(request)});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Email delivery could not be confirmed. Please try again or contact Esther.");
+    if(result.saved!==true||typeof result.emailSent!=="boolean")throw new Error("The request response was invalid. Please contact Esther before resubmitting.");
+    $("#customDelivery").textContent=result.emailSent?"Your request was saved and the email was accepted for delivery.":"Your request was saved, but email delivery could not be confirmed. The shop will retry the notification; please do not resubmit.";
+    const lines=["Hi Esther, I'd like to request a custom piece.",`Name: ${request.name}`,`Email: ${request.email}`,`Category: ${request.category}`];
+    if(request.product)lines.push(`Inspired by: ${request.product}`);
+    if(request.design)lines.push(`Design details: ${request.design}`);
+    lines.push(`Size, fit or measurements: ${request.measurements}`);
+    const number=String(SITE.whatsapp),validNumber=/^[1-9]\d{6,14}$/.test(number)&&number!=="15555550123";
+    $("#customWhatsApp").hidden=!validNumber;
+    $("#customWhatsAppUnavailable").hidden=validNumber;
+    if(validNumber)$("#customWhatsApp").href=wa(lines.join("\n\n"));
+    form.hidden=true;$("#customNext").hidden=false;
+  }catch(error){
+    console.error(error);
+    $("#customMessage").textContent=error instanceof TypeError||error instanceof SyntaxError?"We could not confirm whether your request was saved. Please contact Esther before resubmitting.":error.message;
+  }
+  finally{customSending=false;$("#customFields").disabled=false;$("#customClose").disabled=false;}
+};
 
 /* contact links */
-$("#waBtn").href=$("#fWa").href=wa("Hi Esther, I'd like to ask about a custom piece.");
-$("#mailLink").href=$("#fMail").href="mailto:"+SITE.email;
-$("#mailLink").textContent=SITE.email; $("#fIg").href=SITE.instagram; $("#fFb").href=SITE.facebook; $("#yr").textContent=new Date().getFullYear();
-$("#reviewLink").href=wa("Hi Esther, I'd love to leave a review about a piece I've ordered.\n\nMy review:\n");
+$("#fWa").href=wa(); $("#fMail").href="mailto:"+SITE.email;
+$("#fIg").href=SITE.instagram; $("#fFb").href=SITE.facebook; $("#yr").textContent=new Date().getFullYear();
+$("#reviewLink").href=wa("Hi Esther, I'd love to leave a review about a piece I've purchased.\n\nMy review:\n");
 $("#reviewLink").target="_blank";
 $("#reviewLink").rel="noopener";
 [$("#fIg"),$("#fFb")].forEach(a=>{a.target="_blank";a.rel="noopener"});
 
-$("#clearChoice").onclick=()=>{
-  $("#selectedChoice").hidden=true;
-  $("#selectedChoiceText").textContent="";
-  $("#f-item").value="";
-  $("#f-piece").value="";
-  updateEstimate();
-  $("#f-item").focus();
+/* chat widget
+   Prepared answers in four languages, with matching shop products and next-step buttons.
+   Nothing typed here leaves the browser; the conversation is kept only for this tab (sessionStorage). */
+const fab=$("#chatFab"),panel=$("#chatPanel"),log=$("#chatLog");
+let chatLanguage=preferredChatLanguage(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]);
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const chatStore={
+  read(key){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}},
+  write(key,value){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{}}
 };
-
-/* Custom order builder */
-const pieceSelect=$("#f-piece"), sizeSelect=$("#f-size"), selectedColors=new Set();
-pieceSelect.innerHTML+=[...PRODUCTS].map(p=>`<option value="${p.name}">${p.name}</option>`).join("");
-$("#colorSwatches").innerHTML=ORDER_SWATCHES.map(color=>`<button class="swatch" type="button" aria-label="${color.name}" aria-pressed="false" title="${color.name}" style="--swatch-color:${color.color}"></button>`).join("");
-$("#colorSwatches").onclick=e=>{
-  const button=e.target.closest(".swatch");
-  if(!button)return;
-  const color=ORDER_SWATCHES.find(item=>item.name===button.getAttribute("aria-label"));
-  if(selectedColors.has(color.name)){
-    selectedColors.delete(color.name);
-    button.setAttribute("aria-pressed","false");
-  }else{
-    selectedColors.add(color.name);
-    button.setAttribute("aria-pressed","true");
-  }
-  $("#f-colors").value=[...selectedColors].join(", ");
-  $("#swatchSelection").textContent=selectedColors.size?[...selectedColors].join(", "):"No colours selected yet.";
-};
-function updateEstimate(){
-  const product=PRODUCTS.find(p=>p.name===pieceSelect.value);
-  if(!product){
-    $("#orderEstimate").textContent="Choose a piece to see an estimated price and making time.";
-    return;
-  }
-  const size=ORDER_SIZES.find(option=>option.name===sizeSelect.value)||ORDER_SIZES[1];
-  const basePrice=parseFloat(String(product.price).replace(/[^\d.]/g,""));
-  const range=product.cat==="Blankets"?[2,3]:[1,2];
-  const minWeeks=range[0]+size.extraWeeks, maxWeeks=range[1]+size.extraWeeks;
-  const isStartingPrice=String(product.price).startsWith("from ");
-  const estimatedPrice=Math.round(basePrice*size.multiplier);
-  const amount=isStartingPrice?Math.max(basePrice,estimatedPrice):estimatedPrice;
-  $("#orderEstimate").textContent=`Estimated ${isStartingPrice?"from":"about"} ${SITE.currency}${amount} · about ${minWeeks}–${maxWeeks} weeks to make. Esther will confirm the final price and timing.`;
+let chatHistory=Array.isArray(chatStore.read("th-chat"))?chatStore.read("th-chat").slice(-40):[];
+const whatsappReady=()=>/^[1-9]\d{6,14}$/.test(String(SITE.whatsapp))&&String(SITE.whatsapp)!=="15555550123";
+const emailReady=()=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(SITE.email)&&!/@example\.(com|org|net)$/i.test(SITE.email);
+function actionsFor(topic){
+  const contact=[whatsappReady()&&"whatsapp",emailReady()&&"email"].filter(Boolean);
+  return ({custom:["custom"],collection:["shop"],stock:["shop"],price:["shop"],fabric:["shop"],
+    order:[document.body.classList.contains("checkout-available")?"cart":"shop",...contact],
+    delivery:contact,contact,fallback:contact})[topic]||[];
 }
-pieceSelect.onchange=()=>{
-  const product=PRODUCTS.find(p=>p.name===pieceSelect.value);
-  if(product){
-    $("#selectedChoiceText").textContent=product.name+" selected";
-    $("#selectedChoice").hidden=false;
-    if(!$("#f-item").value.trim()||$("#f-item").value.startsWith("I'd like a custom ")){
-      $("#f-item").value="I'd like a custom "+product.name+". ";
+function runAction(action){
+  if(action==="shop"){open(false);document.querySelector("#shop").scrollIntoView({behavior:reduceMotion?"auto":"smooth"});}
+  else if(action==="custom"){open(false);openCustomRequest();}
+  else if(action==="cart"){open(false);$("#openCart").click();}
+}
+function productCard(index){
+  const p=PRODUCTS[index],ui=CHAT[chatLanguage].ui;if(!p)return null;
+  const card=document.createElement("button");card.type="button";card.className="chat-product";
+  const image=document.createElement("img");image.src=(p.images&&p.images[0])||p.photo||"";image.alt="";image.width=56;image.height=56;image.loading="lazy";
+  const text=document.createElement("span");text.className="chat-product__text";
+  const name=document.createElement("strong");name.textContent=p.name;
+  const meta=document.createElement("span");
+  const stock=readyToShip(p)&&p.quantity>0?`${p.quantity} ${ui.inStock}`:customMade(p)?ui.madeToOrder:ui.soldOut;
+  meta.textContent=`${SITE.currency}${Number.isInteger(p.price)?p.price:p.price.toFixed(2)} · ${stock}`;
+  text.append(name,meta);card.append(image,text);
+  card.onclick=()=>{open(false,false);openProductDetails(index);};
+  return card;
+}
+function render(entry,animate){
+  const ui=CHAT[entry.lang]?.ui||CHAT.en.ui;
+  const row=document.createElement("div");row.className="msg-row "+entry.who+(animate&&!reduceMotion?" is-new":"");
+  if(entry.text){const bubble=document.createElement("div");bubble.className="msg "+entry.who;bubble.lang=entry.lang;bubble.textContent=entry.text;row.append(bubble);}
+  if(entry.products?.length){
+    const list=document.createElement("div");list.className="chat-products";
+    const intro=document.createElement("p");intro.className="chat-products__intro";intro.lang=entry.lang;intro.textContent=ui.found;list.append(intro);
+    entry.products.map(id=>PRODUCTS.findIndex(product=>product.id===id)).filter(index=>index>=0).forEach(index=>{const card=productCard(index);if(card)list.append(card);});
+    if(list.children.length>1)row.append(list);
+  }
+  if(entry.actions?.length){
+    const bar=document.createElement("div");bar.className="chat-actions";
+    for(const action of entry.actions){
+      let control;
+      if(action==="whatsapp"||action==="email"){
+        control=document.createElement("a");control.href=action==="whatsapp"?wa("Hi Esther, I have a question about your shop."):"mailto:"+SITE.email;
+        if(action==="whatsapp"){control.target="_blank";control.rel="noopener";}
+      }else{control=document.createElement("button");control.type="button";control.onclick=()=>runAction(action);}
+      control.className="chat-action chat-action--"+action;control.lang=entry.lang;control.textContent=ui.actions[action];bar.append(control);
     }
-  }else{
-    $("#selectedChoice").hidden=true;
-    $("#selectedChoiceText").textContent="";
+    row.append(bar);
   }
-  updateEstimate();
-};
-sizeSelect.onchange=updateEstimate;
-
-const photoInput=$("#f-photo");let photoPreviewUrl="";
-photoInput.onchange=()=>{
-  const file=photoInput.files[0];
-  if(!file){
-    if(photoPreviewUrl)URL.revokeObjectURL(photoPreviewUrl);
-    photoPreviewUrl="";
-    $("#photoPreview").hidden=true;
-    $("#photoPreviewImage").removeAttribute("src");
-    return;
-  }
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
-    $("#formErr").textContent="Choose a JPG, PNG or WebP image no larger than 5 MB.";
-    $("#formErr").hidden=false;
-    photoInput.value="";
-    if(photoPreviewUrl)URL.revokeObjectURL(photoPreviewUrl);
-    photoPreviewUrl="";
-    $("#photoPreview").hidden=true;
-    $("#photoPreviewImage").removeAttribute("src");
-    return;
-  }
-  $("#formErr").hidden=true;
-  if(photoPreviewUrl)URL.revokeObjectURL(photoPreviewUrl);
-  photoPreviewUrl=URL.createObjectURL(file);
-  $("#photoPreviewImage").src=photoPreviewUrl;
-  $("#photoPreview").hidden=false;
-};
-$("#removePhoto").onclick=()=>{
-  photoInput.value="";
-  if(photoPreviewUrl)URL.revokeObjectURL(photoPreviewUrl);
-  photoPreviewUrl="";
-  $("#photoPreview").hidden=true;
-  $("#photoPreviewImage").removeAttribute("src");
-};
-function readPhoto(file){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(new Error("The selected photo could not be read."));
-    reader.readAsDataURL(file);
-  });
+  log.append(row);log.scrollTop=log.scrollHeight;
 }
-
-const statusLabels=["placed","creating","done","shipped"];
-const statusNames={placed:"Order placed",creating:"Started creating it",done:"Done creating it",shipped:"Shipped"};
-function getOrder(number){
-  return (JSON.parse(localStorage.getItem("hbeOrders")||"[]")).find(order=>order.number.toUpperCase()===number.trim().toUpperCase());
+function add(entry){chatHistory.push(entry);chatHistory=chatHistory.slice(-40);chatStore.write("th-chat",chatHistory);render(entry,true);}
+function showTyping(){
+  const row=document.createElement("div");row.className="msg-row bot typing-row";
+  row.innerHTML='<div class="msg bot typing" role="img"><span></span><span></span><span></span></div>';
+  row.firstChild.setAttribute("aria-label",CHAT[chatLanguage].ui.typing);
+  log.append(row);log.scrollTop=log.scrollHeight;return row;
 }
-function showTracking(number){
-  const order=getOrder(number);
-  const result=$("#trackingResult");
-  result.hidden=false;
-  if(!order){
-    fetch("/api/orders/"+encodeURIComponent(number.trim()),{headers:{"Accept":"application/json"}})
-      .then(response=>response.ok?response.json():Promise.reject(new Error("not found")))
-      .then(renderServerOrder)
-      .catch(()=>{result.innerHTML="<strong>Order not found.</strong><p>Check the order number, or use the exact number sent with your confirmation.</p>";});
-    return;
+function ask(q,topic){
+  q=q.trim();if(!q)return;
+  if(!topic){
+    const detected=detectChatLanguage(q);
+    if(detected&&detected!==chatLanguage){setChatLanguage(detected);$("#chatLanguageStatus").textContent=CHAT[detected].detected;}
   }
-  renderTrackedOrder(order);
+  const locale=CHAT[chatLanguage],language=chatLanguage;
+  add({who:"me",text:q,lang:language});
+  const found=topic||findChatTopic(locale,q);
+  const products=!topic&&[null,"collection","stock","price","fabric","order"].includes(found)?findChatProducts(PRODUCTS,q).map(index=>PRODUCTS[index].id):[];
+  const reply={who:"bot",lang:language,text:found?locale.answers[found]:products.length?"":locale.fallback,products,actions:actionsFor(found||(products.length?"collection":"fallback"))};
+  if(reduceMotion)return add(reply);
+  const typing=showTyping();
+  setTimeout(()=>{typing.remove();add(reply);},Math.min(1100,450+reply.text.length*4));
 }
-function renderTrackedOrder(order){
-  const result=$("#trackingResult");
-  const current=statusLabels.indexOf(order.status);
-  result.innerHTML=`<strong>${order.number}</strong><p>${statusNames[order.status]} · ${order.item}</p>
-    <ol>${statusLabels.map((status,index)=>`<li class="${index<=current?"done":""}">${statusNames[status]}</li>`).join("")}</ol>`;
+function setChatLanguage(language){
+  chatLanguage=language;const locale=CHAT[language];panel.lang=language;
+  $("#chatLanguage").value=language;$("#chatLanguageStatus").textContent="";
+  panel.setAttribute("aria-label",locale.title);fab.setAttribute("aria-label",locale.title);
+  $("#chatSubtitle").textContent=locale.subtitle;$("#chatLanguageLabel").textContent=locale.language;
+  $("#chatRestart").setAttribute("aria-label",locale.ui.restart);
+  $("#chatInputLabel").textContent=locale.inputLabel;$("#chatIn").placeholder=locale.placeholder;
+  $("#chatSend").setAttribute("aria-label",locale.send);
+  $("#chatTeaserOpen").textContent=locale.ui.teaser;$("#chatTeaserClose").setAttribute("aria-label",locale.ui.dismiss);
+  $("#chips").replaceChildren(...locale.chips.map(([topic,label])=>{
+    const button=document.createElement("button");button.className="chip";button.type="button";button.dataset.topic=topic;button.textContent=label;return button;
+  }));
+  chatStore.write("th-chat-language",language);
 }
-function renderServerOrder(order){
-  const saved=JSON.parse(localStorage.getItem("hbeOrders")||"[]");
-  if(!saved.some(item=>item.number===order.number))saved.unshift(order);
-  localStorage.setItem("hbeOrders",JSON.stringify(saved.slice(0,20)));
-  renderTrackedOrder(order);
+function greet(){if(!chatHistory.length)add({who:"bot",lang:chatLanguage,text:CHAT[chatLanguage].greeting});}
+function open(o,returnFocus=true){
+  panel.hidden=!o;fab.setAttribute("aria-expanded",String(o));fab.setAttribute("aria-label",o?CHAT[chatLanguage].close:CHAT[chatLanguage].title);document.body.classList.toggle("chat-open",o);
+  hideTeaser(true);
+  if(o){greet();log.scrollTop=log.scrollHeight;if(!window.matchMedia("(pointer: coarse)").matches)$("#chatIn").focus();}
+  else if(returnFocus)fab.focus();
 }
-$("#trackingForm").onsubmit=e=>{
-  e.preventDefault();
-  showTracking($("#trackingNumber").value);
-};
-
-/* order form -> pre-filled WhatsApp message */
-$("#orderForm").onsubmit=e=>{
-  e.preventDefault(); const f=e.target, field=n=>f.elements.namedItem(n), v=n=>field(n).value.trim();
-  if(!v("name")||!v("item")||!v("contact")||!v("piece")){
-    $("#formErr").textContent="Please fill in your name, choose a piece, describe your request and add contact details.";
-    $("#formErr").hidden=false;
-    (!v("name")?$("#f-name"):!v("piece")?$("#f-piece"):!v("item")?$("#f-item"):$("#f-contact")).focus();
-    return;
-  }
-  const payment=f.querySelector("[name='payment']:checked").value;
-  if(payment==="secure"&&!SITE.stripePaymentLink){
-    $("#formErr").textContent="Secure online checkout is not connected yet. Choose an invoice, or add the Stripe Payment Link in config.js.";
-    $("#formErr").hidden=false;
-    f.querySelector("[value='invoice']").focus();
-    return;
-  }
-  $("#formErr").hidden=true;
-  const dateCode=new Date().toISOString().slice(2,10).replaceAll("-","");
-  const randomCode=Math.random().toString(36).slice(2,6).toUpperCase();
-  const number="HBE-"+dateCode+"-"+randomCode;
-  const file=photoInput.files[0];
-  const whatsappTab=window.open("about:blank","_blank");
-  const submitButton=f.querySelector("[type='submit']");
-  submitButton.disabled=true;
-  submitButton.textContent="Sending request...";
-  (async()=>{
-    try{
-      const order={
-        number,item:v("item"),piece:v("piece"),colors:v("colors"),size:v("size"),
-        name:v("name"),contact:v("contact"),payment,fulfillment:f.querySelector("[name='fulfillment']:checked").value,
-        location:v("location"),estimate:$("#orderEstimate").textContent,status:"placed",created:new Date().toISOString()
-      };
-      if(file)order.imageData=await readPhoto(file);
-      let savedOrder;
-      try{
-        const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(order)});
-        if(!response.ok){
-          let reason="";
-          try{reason=(await response.json()).error||"";}catch{}
-          throw new Error(reason||"The order could not be saved.");
-        }
-        savedOrder=await response.json();
-      }catch(error){
-        if(file)throw new Error(error.message||"The photo could not be sent. Please try again.");
-        savedOrder={...order,number};
-      }
-      const saved=JSON.parse(localStorage.getItem("hbeOrders")||"[]");
-      saved.unshift(savedOrder);
-      localStorage.setItem("hbeOrders",JSON.stringify(saved.slice(0,20)));
-      $("#trackingNumber").value=savedOrder.number;
-      showTracking(savedOrder.number);
-      const photoLink=savedOrder.imageUrl?`\nInspiration photo: ${new URL(savedOrder.imageUrl,location.href).href}`:"";
-      const message=`Hi Esther! I'm ${v("name")}.\nOrder number: ${savedOrder.number}\nPiece: ${v("piece")}\nDetails: ${v("item")}\nColours: ${v("colors")||"not sure yet"}\nSize: ${v("size")}\n${$("#orderEstimate").textContent}\nPayment: ${payment==="invoice"?"invoice after confirmation":"secure online checkout"}\nPickup / delivery: ${f.querySelector("[name='fulfillment']:checked").value}${v("location")?" — "+v("location"):""}\nContact: ${v("contact")}${photoLink}`;
-      if(whatsappTab)whatsappTab.location.href=wa(message);
-      else{
-        $("#formErr").textContent="Your request was saved. Pop-ups are blocked, so use the WhatsApp button to send your order details.";
-        $("#formErr").hidden=false;
-      }
-      if(payment==="secure"){
-        const separator=SITE.stripePaymentLink.includes("?")?"&":"?";
-        window.open(SITE.stripePaymentLink+separator+"client_reference_id="+encodeURIComponent(savedOrder.number)+"&prefilled_email="+encodeURIComponent(v("contact").includes("@")?v("contact"):""),"_blank","noopener");
-      }
-    }catch(error){
-      if(whatsappTab)whatsappTab.close();
-      $("#formErr").textContent=file
-        ?`${error.message} Your photo has not been sent; please retry or contact Esther on WhatsApp.`
-        :error.message;
-      $("#formErr").hidden=false;
-    }finally{
-      submitButton.disabled=false;
-      submitButton.textContent="Place order request";
-    }
-  })();
-};
-
-/* chat widget */
-const fab=$("#chatFab"),panel=$("#chatPanel"),log=$("#chatLog");let started=false;
-function add(t,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function reply(q){
-  const text=q.toLowerCase();let best=null,score=0;
-  const orderMatch=q.match(/HBE-[A-Z0-9-]+/i);
-  if(orderMatch){
-    const order=getOrder(orderMatch[0]);
-    if(order){
-      const status=statusNames[order.status];
-      setTimeout(()=>add(`Order ${order.number}\nStatus: ${status}\nItem: ${order.item}\n\nThis local demo reflects your last saved order status. Esther controls confirmed updates.`, "bot"),700);
-      return;
-    }
-    fetch("/api/orders/"+encodeURIComponent(orderMatch[0]))
-      .then(response=>response.ok?response.json():Promise.reject(new Error("not found")))
-      .then(serverOrder=>setTimeout(()=>add(`Order ${serverOrder.number}\nStatus: ${statusNames[serverOrder.status]}\nItem: ${serverOrder.item}\n\nEsther's current recorded status is shown above.`, "bot"),700))
-      .catch(()=>setTimeout(()=>add("I could not find that order number. Please check it and try again, or include HBE- in the message.", "bot"),700));
-    return;
-  }
-  CHAT.answers.forEach(a=>{const s=a.keys.filter(k=>text.includes(k)).length;if(s>score){score=s;best=a}});
-  const t=document.createElement("div");t.className="msg bot typing";t.setAttribute("aria-label","Typing");t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);log.scrollTop=log.scrollHeight;
-  setTimeout(()=>{t.remove();add((best?best.text:CHAT.fallback).replaceAll("{c}",SITE.currency),"bot");},700+Math.random()*500);
-}
-function ask(q){if(!q.trim())return;add(q,"me");reply(q);}
-function open(o){panel.hidden=!o;fab.setAttribute("aria-expanded",o);if(o){if(!started){started=true;add(CHAT.greeting,"bot");}$("#chatIn").focus();}else fab.focus();}
-fab.onclick=()=>open(panel.hidden);$("#chatClose").onclick=()=>open(false);
+fab.onclick=()=>open(panel.hidden);
+$("#chatRestart").onclick=()=>{chatHistory=[];chatStore.write("th-chat",chatHistory);log.replaceChildren();greet();$("#chatIn").focus();};
 panel.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
-$("#chips").innerHTML=CHAT.chips.map(c=>`<button class="chip" type="button">${c}</button>`).join("");
-$("#chips").onclick=e=>{if(e.target.classList.contains("chip"))ask(e.target.textContent)};
+$("#chatLanguage").onchange=e=>setChatLanguage(e.target.value);
+$("#chips").onclick=e=>{if(e.target.classList.contains("chip"))ask(e.target.textContent,e.target.dataset.topic)};
 $("#chatForm").onsubmit=e=>{e.preventDefault();ask($("#chatIn").value);$("#chatIn").value="";};
+
+/* A one-time hint beside the chat button, shown once per visit after a short pause. */
+function hideTeaser(remember){$("#chatTeaser").hidden=true;if(remember)chatStore.write("th-chat-teased",true);}
+$("#chatTeaserOpen").onclick=()=>open(true);
+$("#chatTeaserClose").onclick=()=>hideTeaser(true);
+if(!chatStore.read("th-chat-teased")&&!chatHistory.length&&typeof setTimeout==="function"){
+  setTimeout(()=>{if(panel.hidden&&!chatStore.read("th-chat-teased")){$("#chatTeaser").hidden=false;chatStore.write("th-chat-teased",true);}},9000);
+}
+const savedLanguage=chatStore.read("th-chat-language");
+setChatLanguage(Object.hasOwn(CHAT,savedLanguage)?savedLanguage:chatLanguage);
+// Product suggestions need the catalog, so the saved conversation is drawn once it has loaded.
+const drawHistory=()=>{log.replaceChildren();chatHistory.forEach(entry=>render(entry,false));};
+drawHistory();
+window.addEventListener("store-catalog-loaded",drawHistory);
 
 const menuToggle=$("#menuToggle"),topHeader=document.querySelector(".top");
 function setMenuOpen(isOpen,restoreFocus=false){
@@ -352,9 +414,9 @@ document.addEventListener("keydown",e=>{
 });
 
 const policyText={
-  content:`<h2>Content policy</h2><p>Images, branding and written content on this website belong to Hooked by Esther unless otherwise credited. Stock photography is used for presentation and may be replaced with Esther's own work.</p><p>Requests for offensive, unsafe or infringing custom designs may be declined. Finished pieces remain subject to their individual care and safety labels.</p>`,
-  refund:`<h2>Refund policy</h2><p>Made-to-order and personalised pieces are prepared specifically for each customer. Esther will confirm colours, size, materials, price and estimated completion time before work begins.</p><p>Damaged or incorrect orders should be reported within 7 days of delivery with photographs. Refunds or replacements are considered when a fault is confirmed. Changes of mind, buyer colour preferences and issues disclosed before creation may not qualify for a refund.</p><p>Cancellation terms depend on work already completed and materials purchased. The final terms will be stated in your order confirmation.</p>`,
-  privacy:`<h2>Privacy policy</h2><p>Order details entered on this device are used to generate and display order tracking information. A server-backed order may store the submitted name, contact, item, colours, size, delivery preference and inspiration photo to fulfil the request.</p><p>Uploaded photos are stored on the order server and shared with Esther as a link in the WhatsApp order message. Anyone with that link may be able to view the photo, so do not upload sensitive images. No payment details are stored on this website. Remove locally saved demo orders by clearing this site's browser storage.</p><p>Only essential browser storage is used. No advertising or behavioural tracking cookies are loaded by this static design.</p>`
+  content:`<h2>Content policy</h2><p>Images, branding and written content on this website belong to Thread &amp; Heritage by Esther unless otherwise credited. Product photos are used to show the current collection.</p><p>Each finished piece is subject to its individual care and safety labels.</p>`,
+  refund:`<h2>Refund policy</h2><p>Please contact Esther within 7 days of delivery if an item is damaged or incorrect, and include photographs. Refunds or replacements are considered when a fault is confirmed. Please review the product description and availability before contacting Esther about a purchase.</p>`,
+  privacy:`<h2>Privacy policy</h2><p>This site stores your privacy preference in your browser and uses an essential session cookie for administrator sign-in. When checkout is enabled, order and shipping details are used to process and fulfil purchases. Stripe processes payment information, UPS provides shipping rates, and the shop's email provider sends order confirmations and shipping emails.</p><p>Custom request details and uploaded photos or videos are stored privately for Esther and sent through the shop's email provider. If you choose to open WhatsApp, the request details are passed to WhatsApp; files must be attached there separately.</p><p>Contact Esther for questions about your personal information.</p>`
 };
 document.querySelectorAll("[data-policy]").forEach(button=>{
   button.onclick=()=>{
@@ -370,11 +432,11 @@ $("#productClose").onclick=()=>$("#productDialog").close();
 $("#productDialog").addEventListener("click",e=>{
   if(e.target===e.currentTarget)e.currentTarget.close();
 });
-if(!localStorage.getItem("hbePrivacyChoice")){
+if(!localStorage.getItem("threadHeritagePrivacyChoice")){
   $("#cookieBanner").hidden=false;
 }
 $("#cookieAccept").onclick=()=>{
-  localStorage.setItem("hbePrivacyChoice","essential");
+  localStorage.setItem("threadHeritagePrivacyChoice","essential");
   $("#cookieBanner").hidden=true;
 };
 $("#cookieDetails").onclick=()=>{

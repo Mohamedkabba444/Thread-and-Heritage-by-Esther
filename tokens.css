@@ -1,0 +1,132 @@
+/* ============================================================
+   Thread & Heritage design system: tokens and shared components
+   ------------------------------------------------------------
+   Used by both the storefront (styles.css) and the admin (admin.css).
+   Structure follows established systems: a raw palette, semantic
+   tokens on top of it (as in Shopify Polaris and GOV.UK Frontend),
+   a 4px spacing scale, and 44px minimum touch targets (WCAG 2.2).
+   Text/background pairs below were checked for WCAG AA contrast:
+     --text-muted on --surface 6.5:1, on --surface-muted 5.6:1
+     --accent-text on --surface 7.1:1, white on --primary 12.9:1
+     status text on its matching background ≥ 5.2:1
+   --accent (#b85f45, 4.4:1) is for large text, icons and focus rings
+   only; use --accent-text for small text.
+   ============================================================ */
+:root{
+  /* Palette */
+  --forest-900:#14302a;--forest-800:#17372f;--forest-700:#29483f;--forest-100:#e3ebe6;
+  --clay-700:#8a4430;--clay-600:#a2533b;--clay-500:#b85f45;--clay-100:#f6e6df;
+  --sand-50:#fcfbf7;--sand-100:#faf8f3;--sand-200:#f2eee4;--sand-300:#e8e2d4;
+  --stone-900:#1e2a26;--stone-700:#3f4c47;--stone-600:#52615b;--stone-300:#c9cbc2;--stone-200:#dedfd7;
+
+  /* Semantic colour */
+  --canvas:var(--sand-100);
+  --surface:#fff;
+  --surface-muted:var(--sand-200);
+  --surface-sunken:var(--sand-50);
+  --text:var(--stone-900);
+  --text-muted:var(--stone-600);
+  --text-inverse:#fff;
+  --border:var(--stone-200);
+  --border-strong:var(--stone-300);
+  --primary:var(--forest-800);
+  --primary-hover:var(--forest-900);
+  --on-primary:#fff;
+  --accent:var(--clay-500);
+  --accent-text:var(--clay-700);
+  --success:#1f6b4a;--success-bg:#e4f2ea;
+  --warning:#8a5a00;--warning-bg:#fbf0d9;
+  --critical:#a3312a;--critical-bg:#fbe7e5;
+  --info:#2c5f8a;--info-bg:#e6eef3;
+  --focus:var(--clay-500);
+
+  /* Typography */
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-2xl:1.75rem;
+  --text-3xl:clamp(2rem,4vw,2.75rem);
+  --leading-tight:1.15;--leading-normal:1.6;
+
+  /* Space (4px base) */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+  --space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--space-24:96px;
+
+  /* Shape, depth, motion */
+  --radius-sm:4px;--radius-md:6px;--radius-lg:12px;--radius-pill:999px;
+  --shadow-sm:0 1px 2px rgba(30,42,38,.06),0 1px 3px rgba(30,42,38,.08);
+  --shadow-md:0 6px 16px rgba(30,42,38,.08);
+  --shadow-lg:0 18px 44px rgba(30,42,38,.14);
+  --target:44px;
+  --ease:cubic-bezier(.2,.65,.3,1);
+  --duration:.18s;
+}
+
+/* Base */
+*,*::before,*::after{box-sizing:border-box}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only,.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:var(--space-4);z-index:99;background:var(--surface);color:var(--text);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);box-shadow:var(--shadow-md);font-weight:700}
+.skip:focus{left:var(--space-4)}
+[hidden]{display:none!important}
+
+/* Buttons: primary (default), secondary, plain, critical; --sm for dense admin tables */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--target);padding:10px 18px;border:1px solid var(--primary);border-radius:var(--radius-md);background:var(--primary);color:var(--on-primary);font:700 var(--text-sm)/1.2 var(--font-body);text-decoration:none;cursor:pointer;transition:background var(--duration) ease,border-color var(--duration) ease,color var(--duration) ease,box-shadow var(--duration) ease}
+.btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed;transform:none}
+.btn--secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+.btn--secondary:hover{background:var(--surface-muted);border-color:var(--stone-600);color:var(--text)}
+.btn--plain{background:transparent;border-color:transparent;color:var(--primary);padding-inline:var(--space-2)}
+.btn--plain:hover{background:var(--surface-muted);border-color:transparent;color:var(--primary-hover)}
+.btn--critical{background:var(--critical);border-color:var(--critical);color:#fff}
+.btn--critical:hover{background:#86261f;border-color:#86261f}
+.btn--critical-outline{background:var(--surface);color:var(--critical);border-color:var(--border-strong)}
+.btn--critical-outline:hover{background:var(--critical-bg);border-color:var(--critical);color:var(--critical)}
+.btn--sm{min-height:36px;padding:6px 12px;font-size:var(--text-xs)}
+.btn--block{width:100%}
+
+/* Form fields */
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field-label{font-weight:700;font-size:var(--text-sm);color:var(--text)}
+.field .optional{font-weight:400;color:var(--text-muted)}
+.input,.select,.textarea{width:100%;min-height:var(--target);padding:10px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font:400 var(--text-md)/1.4 var(--font-body);transition:border-color var(--duration) ease,box-shadow var(--duration) ease}
+.textarea{min-height:96px;resize:vertical}
+.input:hover,.select:hover,.textarea:hover{border-color:var(--stone-600)}
+.input:focus-visible,.select:focus-visible,.textarea:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(184,95,69,.35)}
+.input[aria-invalid=true]{border-color:var(--critical)}
+.help{margin:0;font-size:var(--text-xs);color:var(--text-muted);line-height:1.5}
+.field-error{margin:0;font-size:var(--text-xs);color:var(--critical);font-weight:700}
+.input-group{position:relative;display:flex}
+.input-group .input{padding-right:84px}
+.input-group .reveal-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.checkbox{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--target);font-size:var(--text-sm);cursor:pointer}
+.checkbox input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--stone-700);font:700 var(--text-xs)/1.6 var(--font-body);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.badge--success{background:var(--success-bg);color:var(--success)}
+.badge--warning{background:var(--warning-bg);color:var(--warning)}
+.badge--critical{background:var(--critical-bg);color:var(--critical)}
+.badge--info{background:var(--info-bg);color:var(--info)}
+
+/* Inline banners for page-level messages */
+.banner{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface);font-size:var(--text-sm);line-height:1.5}
+.banner--info{background:var(--info-bg);border-color:#c5d6e3;color:#1f4766}
+.banner--success{background:var(--success-bg);border-color:#bfe0cd;color:#174f37}
+.banner--warning{background:var(--warning-bg);border-color:#efd9a8;color:#6b4600}
+.banner--critical{background:var(--critical-bg);border-color:#f0c4bf;color:#7d241e}
+.banner:empty{display:none}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+.card__body{padding:var(--space-6)}
+.card__header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-5) var(--space-6);border-bottom:1px solid var(--border)}
+.card__title{margin:0;font:700 var(--text-lg)/1.3 var(--font-body);letter-spacing:0}
+.card__subtitle{margin:2px 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+
+/* Skeleton loading placeholder */
+.skeleton{background:linear-gradient(90deg,var(--sand-200) 25%,var(--sand-300) 50%,var(--sand-200) 75%);background-size:200% 100%;animation:skeleton 1.4s ease-in-out infinite;border-radius:var(--radius-sm)}
+@keyframes skeleton{from{background-position:200% 0}to{background-position:-200% 0}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

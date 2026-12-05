@@ -1,7 +1,16 @@
 {
-  "name": "hooked-by-esther",
+  "name": "thread-and-heritage-by-esther",
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.1",
+    "stripe": "^23.2.0"
+  },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "admin:reset": "node admin-auth.js reset",
+    "test": "node --test"
   }
 }
