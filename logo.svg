@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 64" role="img" aria-label="Thread and Heritage by Esther">
-  <!-- Mark: a woven, kente-style diamond (the same mark as favicon.svg) -->
-  <svg x="0" y="4" width="56" height="56" viewBox="0 0 64 64">
-    <clipPath id="weave"><rect x="9" y="9" width="46" height="46" rx="7" transform="rotate(45 32 32)"/></clipPath>
-    <g clip-path="url(#weave)">
-      <rect width="64" height="64" fill="#17372f"/>
-      <g fill="#b85f45"><rect y="20" width="64" height="7"/><rect y="37" width="64" height="7"/><rect x="20" width="7" height="20"/><rect x="20" y="27" width="7" height="10"/><rect x="20" y="44" width="7" height="20"/><rect x="37" width="7" height="20"/><rect x="37" y="27" width="7" height="10"/><rect x="37" y="44" width="7" height="20"/></g>
-      <rect y="30" width="64" height="4" fill="#d9a441"/>
-      <g fill="#d9a441"><rect x="30" width="4" height="30"/><rect x="30" y="34" width="4" height="30"/></g>
-    </g>
-  </svg>
-  <text x="66" y="31" font-family="Fraunces,Georgia,serif" font-size="23" font-weight="600" letter-spacing="-.6" fill="#1e2a26">Thread &amp; Heritage</text>
-  <text x="67" y="50" font-family="DM Sans,Helvetica,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#a2533b">BY ESTHER</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 56" width="264" height="56" role="img" aria-label="Thread &amp; Heritage by Esther">
+  <g transform="translate(0 4)">
+    <rect width="48" height="48" rx="13" fill="#0c0c0d"/>
+    <g fill="#ff4f1f"><rect x="8" y="12" width="32" height="9" rx="2.5"/><rect x="8" y="27" width="32" height="9" rx="2.5"/></g>
+    <g fill="#fff"><rect x="12" y="8" width="9" height="32" rx="2.5"/><rect x="27" y="8" width="9" height="32" rx="2.5"/></g>
+    <rect x="12" y="10.2" width="9" height="12.6" fill="#0c0c0d"/><rect x="10" y="12" width="13" height="9" fill="#ff4f1f"/>
+    <rect x="27" y="25.2" width="9" height="12.6" fill="#0c0c0d"/><rect x="25" y="27" width="13" height="9" fill="#ff4f1f"/>
+    <rect x="25.2" y="12" width="12.6" height="9" fill="#0c0c0d"/><rect x="27" y="10" width="9" height="13" fill="#fff"/>
+    <rect x="10.2" y="27" width="12.6" height="9" fill="#0c0c0d"/><rect x="12" y="25" width="9" height="13" fill="#fff"/>
+  </g>
+  <text x="60" y="30" font-family="Geist,'Helvetica Neue',Arial,sans-serif" font-size="23" font-weight="600" letter-spacing="-1" fill="#0c0c0d">Thread<tspan fill="#ff4f1f" font-family="'Instrument Serif',Georgia,serif" font-style="italic" font-weight="400" font-size="26" dx="3">&amp;</tspan><tspan dx="3">Heritage</tspan></text>
+  <text x="61" y="48" font-family="Geist,'Helvetica Neue',Arial,sans-serif" font-size="10" font-weight="500" letter-spacing="2" fill="#68686d">BY ESTHER</text>
 </svg>

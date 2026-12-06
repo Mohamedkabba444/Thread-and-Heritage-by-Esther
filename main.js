@@ -31,7 +31,7 @@ function observeReveals(){
 
 /* Optional fallback art for any product not yet supplied with a photo */
 function art(p,i){
-  const id="p"+i, a=p.a||"#f2eee4", b=p.b||"#b85f45", pattern=p.pattern||"granny", pats={
+  const id="p"+i, a=p.a||"#f2f1ee", b=p.b||"#ff4f1f", pattern=p.pattern||"granny", pats={
     v:`<path d="M0 6l7 8 7-8M0 20l7 8 7-8" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
     granny:`<circle cx="10" cy="10" r="6" fill="none" stroke="${b}" stroke-width="3"/><circle cx="10" cy="10" r="1.5" fill="${b}"/>`,
     rib:`<path d="M5 0v20M15 0v20" stroke="${b}" stroke-width="4" stroke-linecap="round" opacity=".85"/>`,
@@ -79,16 +79,17 @@ function show(cat){
   $("#refineCount").hidden=!active;$("#refineCount").textContent=active?String(active):"";
   $("#filterResult").textContent=`${filtered.length} ${filtered.length===1?"piece":"pieces"}${query?` matching “${$("#shopSearch").value.trim()}”`:""}`;
   const money=p=>`${escapeHtml(SITE.currency)}${Number.isInteger(p.price)?p.price:p.price.toFixed(2)}`;
-  const stockLabel=p=>canShip(p)?`${p.quantity} in stock`:customMade(p)?"Made to order":"Sold out";
+  const byUnit=p=>Boolean(p.unit&&p.unit!=="piece");
+  const stockLabel=p=>canShip(p)?(byUnit(p)?`${p.quantity} ${p.unit}${p.quantity===1?"":"s"} left`:`${p.quantity} in stock`):customMade(p)?"Made to order":"Sold out";
   const stockTone=p=>canShip(p)?"badge--success":customMade(p)?"badge--info":"badge--critical";
+  const subLabel=p=>byUnit(p)?`Unsewn fabric · sold by the ${p.unit}`:(p.cat||p.category);
   $("#products").innerHTML=filtered.map(({p,i})=>`
   <article class="prod reveal${canShip(p)||customMade(p)?"":" prod--soldout"}">
-    <div class="prod-media"><button class="product-image-button" type="button" data-detail="${i}" aria-label="View ${escapeHtml(p.name)} details">${p.photo?photo(p,i):art(p,i)}</button><span class="badge ${stockTone(p)} prod-badge">${escapeHtml(stockLabel(p))}</span>${p.video?`<span class="prod-video-tag"><span class="play-icon" aria-hidden="true"></span>Video</span>`:""}</div>
+    <div class="prod-media"><button class="product-image-button" type="button" data-detail="${i}" aria-label="View ${escapeHtml(p.name)} details">${p.photo?photo(p,i):art(p,i)}</button><span class="badge ${stockTone(p)} prod-badge">${escapeHtml(stockLabel(p))}</span>${p.video?`<span class="prod-video-tag"><span class="play-icon" aria-hidden="true"></span>Video</span>`:""}
+      ${canShip(p)?`<button class="quick-add add-to-cart" type="button" data-add="${i}">Add to cart</button>`:customMade(p)&&canRequestCustom(p)?`<button class="quick-add" type="button" data-request="${i}">Request this piece</button>`:""}</div>
     <div class="body">
-      <p class="prod-cat">${escapeHtml(p.cat||p.category)}</p>
-      <h3><button class="product-title-button" type="button" data-detail="${i}">${escapeHtml(p.name)}</button></h3>
-      <p class="prod-price">${money(p)}${p.unit&&p.unit!=="piece"?`<small> per ${escapeHtml(p.unit)}</small>`:""}</p>
-      ${canShip(p)?`<button class="btn btn--outline add-to-cart" type="button" data-add="${i}">Add to cart</button>`:customMade(p)&&canRequestCustom(p)?`<button class="btn btn--outline" type="button" data-request="${i}">Request this piece</button>`:""}
+      <div><h3><button class="product-title-button" type="button" data-detail="${i}">${escapeHtml(p.name)}</button></h3><p class="prod-cat">${escapeHtml(subLabel(p))}</p></div>
+      <p class="prod-price">${money(p)}${byUnit(p)?`<small> / ${escapeHtml(p.unit)}</small>`:""}</p>
     </div>
   </article>`).join("")||`<div class="empty-state"><h3>No pieces match these filters</h3><p>Try another category or clear the filters to see the whole collection.</p><div class="empty-actions"><button class="btn btn--outline" type="button" data-clear-filters>Clear filters</button><button class="btn" type="button" data-open-custom>Request a custom piece</button></div></div>`;
   $("#products").removeAttribute("aria-busy");
@@ -178,8 +179,35 @@ fetch("/api/products",{headers:{"Accept":"application/json"}})
     const cats=["All",...new Set(PRODUCTS.flatMap(p=>[p.category,p.cat]))];
     $("#filters").innerHTML=cats.map(c=>`<button class="chip" type="button">${escapeHtml(c)}</button>`).join("");
     show("All");
+    fillHero();
   })
   .catch(error=>{console.error(error);$("#products").removeAttribute("aria-busy");$("#filterResult").textContent="";$("#products").innerHTML=`<div class="empty-state"><h3>The collection could not be loaded</h3><p>Please check your connection and try again.</p><button class="btn" type="button" data-reload>Try again</button></div>`;$("#products [data-reload]").onclick=()=>location.reload();});
+
+/* Hero: the "Just added" tile shows the newest in-stock piece, and a count of the collection. */
+function fillHero(){
+  const count=$("#pieceCount"),tile=$("#featureTile");
+  const target=PRODUCTS.length,start=performance.now();
+  const tick=now=>{const k=reduceMotion?1:Math.min(1,(now-start)/1100);count.textContent=String(Math.round(target*(1-(1-k)**3)));if(k<1)requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);
+  const withPhoto=PRODUCTS.map((p,i)=>({p,i})).filter(({p})=>p.photo);
+  const pick=[...withPhoto].reverse().find(({p})=>readyToShip(p)&&p.quantity>0)||withPhoto[withPhoto.length-1];
+  if(!pick){tile.hidden=true;return;}
+  const {p,i}=pick,price=`${SITE.currency}${Number.isInteger(p.price)?p.price:p.price.toFixed(2)}${p.unit&&p.unit!=="piece"?` / ${p.unit}`:""}`;
+  $("#featureImg").src=p.photo;$("#featureImg").alt="";$("#featureImg").hidden=false;
+  addImageFallback($("#featureImg"),i);
+  $("#featureName").textContent=p.name;
+  $("#featureMeta").textContent=`${price} · ${readyToShip(p)&&p.quantity>0?"Ready to ship":customMade(p)?"Made to order":"Sold out"}`;
+  $("#featurePill").hidden=false;
+  tile.disabled=false;tile.setAttribute("aria-label",`Just added: ${p.name}, ${price}. View details`);
+  tile.onclick=()=>openProductDetails(i);
+}
+$("#navSearch").onclick=()=>{
+  $("#shop").scrollIntoView({behavior:reduceMotion?"auto":"smooth"});
+  setTimeout(()=>$("#shopSearch").focus({preventScroll:true}),reduceMotion?0:450);
+};
+const headerBar=document.querySelector(".top");
+const markScrolled=()=>headerBar.classList.toggle("is-scrolled",window.scrollY>8);
+window.addEventListener("scroll",markScrolled,{passive:true});markScrolled();
 
 let customSending=false;
 function openCustomRequest(product=null){

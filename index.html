@@ -7,7 +7,7 @@
 <meta name="description" content="Shop handmade crochet, sewn African-fabric pieces, and unsewn African fabrics by Esther, ready to ship or custom-made.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
-<meta name="theme-color" content="#17372f">
+<meta name="theme-color" content="#0c0c0d">
 <!-- {{ORIGIN}} is replaced by server.js with ADMIN_ORIGIN; link previews need absolute URLs. -->
 <link rel="canonical" href="{{ORIGIN}}/">
 <meta property="og:type" content="website">
@@ -26,178 +26,166 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <svg class="sprite" width="0" height="0" aria-hidden="true">
-<symbol id="logo" viewBox="0 0 264 64">
-  <svg x="0" y="4" width="56" height="56" viewBox="0 0 64 64">
-    <clipPath id="logoWeave"><rect x="9" y="9" width="46" height="46" rx="7" transform="rotate(45 32 32)"/></clipPath>
-    <g clip-path="url(#logoWeave)">
-      <rect width="64" height="64" fill="#17372f"/>
-      <g fill="#b85f45"><rect y="20" width="64" height="7"/><rect y="37" width="64" height="7"/><rect x="20" width="7" height="20"/><rect x="20" y="27" width="7" height="10"/><rect x="20" y="44" width="7" height="20"/><rect x="37" width="7" height="20"/><rect x="37" y="27" width="7" height="10"/><rect x="37" y="44" width="7" height="20"/></g>
-      <rect y="30" width="64" height="4" fill="#d9a441"/>
-      <g fill="#d9a441"><rect x="30" width="4" height="30"/><rect x="30" y="34" width="4" height="30"/></g>
-    </g>
-  </svg>
-  <text x="66" y="31" font-family="Fraunces,Georgia,serif" font-size="23" font-weight="600" letter-spacing="-.6" fill="currentColor">Thread &amp; Heritage</text>
-  <text x="67" y="50" font-family="DM Sans,Helvetica,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="3" style="fill:var(--logo-sub,#a2533b)">BY ESTHER</text>
+<symbol id="mark" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="13" fill="#0c0c0d"/>
+  <g fill="#ff4f1f"><rect x="8" y="12" width="32" height="9" rx="2.5"/><rect x="8" y="27" width="32" height="9" rx="2.5"/></g>
+  <g fill="#fff"><rect x="12" y="8" width="9" height="32" rx="2.5"/><rect x="27" y="8" width="9" height="32" rx="2.5"/></g>
+  <rect x="12" y="10.2" width="9" height="12.6" fill="#0c0c0d"/><rect x="10" y="12" width="13" height="9" fill="#ff4f1f"/>
+  <rect x="27" y="25.2" width="9" height="12.6" fill="#0c0c0d"/><rect x="25" y="27" width="13" height="9" fill="#ff4f1f"/>
+  <rect x="25.2" y="12" width="12.6" height="9" fill="#0c0c0d"/><rect x="27" y="10" width="9" height="13" fill="#fff"/>
+  <rect x="10.2" y="27" width="12.6" height="9" fill="#0c0c0d"/><rect x="12" y="25" width="9" height="13" fill="#fff"/>
 </symbol>
+<symbol id="arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="announce"><p class="wrap">Handmade in small batches <span aria-hidden="true">·</span> Ships to the US &amp; Canada <span aria-hidden="true">·</span> Custom orders welcome</p></div>
+<div class="announce"><span class="announce-extra">Handmade in small batches</span><span>Ships to the US &amp; Canada</span><b>Custom orders are open</b></div>
 
-<header class="top">
+<header class="top" id="top">
   <div class="wrap bar">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
-      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu-label sr">Menu</span>
-    </button>
-    <a href="#top" class="brand" aria-label="Thread & Heritage by Esther, home"><svg class="logo-lockup" viewBox="0 0 264 64" width="206" height="50" aria-hidden="true"><use href="#logo"/></svg></a>
+    <a href="#main" class="brand" aria-label="Thread &amp; Heritage by Esther, home"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span class="wm">Thread<em>&amp;</em>Heritage<small>by Esther</small></span></a>
     <nav id="mainNav" aria-label="Main">
-      <a href="#shop">Shop</a><a href="#custom">Custom orders</a><a href="#about">Our story</a><a href="#care">Care</a>
+      <a href="#shop" data-shop-category="All">Shop all</a>
+      <a href="#shop" data-shop-category="Handmade Crochet">Crochet</a>
+      <a href="#shop" data-shop-category="Sewn African Fabrics">African wear</a>
+      <a href="#shop" data-shop-category="Unsewn African Fabrics">Fabrics</a>
+      <a href="#custom">Custom</a>
+      <a href="#about">Our story</a>
     </nav>
     <div class="bar-actions">
-      <a class="btn btn--quiet bar-shop" href="#shop">Shop now</a>
-      <div class="cart-bar" id="cartBar" hidden><button class="cart-button" type="button" id="openCart" aria-label="View cart"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="cart-label">Cart</span> <span id="cartCount" class="cart-count">(0)</span></button></div>
+      <button class="icon-btn" type="button" id="navSearch" aria-label="Search the collection"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <div class="cart-bar" id="cartBar" hidden><button class="icon-btn cart-button" type="button" id="openCart" aria-label="View cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr">Cart, items:</span><span id="cartCount" class="cart-count">0</span></button></div>
+      <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span></span><span class="menu-label sr">Menu</span>
+      </button>
     </div>
   </div>
 </header>
 
 <main id="main">
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow">Handmade crochet &amp; African fabrics</p>
-      <h1 id="hero-title">Crafted in thread, <em>stitched in heritage.</em></h1>
-      <p class="lead">Small-batch crochet and pieces sewn from African wax prints, made by Esther at her kitchen table. Ready to ship, or made just for you.</p>
-      <div class="hero-actions"><a class="btn btn--lg" href="#shop">Shop the collection</a><a class="btn btn--lg btn--outline" href="#custom">Request a custom piece</a></div>
-      <ul class="proof" aria-label="Good to know">
-        <li><strong>Made by hand</strong><span>Every stitch and seam</span></li>
-        <li><strong>Ready or made to order</strong><span>Your size, your colours</span></li>
-        <li><strong>Secure checkout</strong><span>Payments by Stripe</span></li>
-      </ul>
+<section class="wrap hero" aria-labelledby="hero-title">
+  <div class="bento">
+    <div class="tile tile--hero shade">
+      <img src="assets/hero-wax-print-dress.webp" srcset="assets/hero-wax-print-dress-800.webp 800w, assets/hero-wax-print-dress.webp 1400w" sizes="(max-width: 1080px) 100vw, 58vw" alt="A woman in a vivid wax-print dress among green leaves" width="1400" height="2100" fetchpriority="high">
+      <span class="kicker"><i aria-hidden="true"></i>Handmade crochet &amp; African fabrics</span>
+      <h1 id="hero-title">Wear the <span class="serif">heritage</span>, made by hand</h1>
+      <p>Crochet bags, tops and hats, clothing sewn from African wax print, and unsewn fabric by the yard. Made and chosen by Esther.</p>
+      <div class="btns"><a class="btn btn--light btn--lg" href="#shop">Shop the collection <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a><button class="btn btn--glass btn--lg" type="button" data-open-custom-request>Request a custom piece</button></div>
     </div>
-    <div class="hero-art">
-      <figure class="hero-main"><img src="assets/hero-craft.webp" alt="Hands carefully crocheting with soft yarn" width="800" height="800" fetchpriority="high"></figure>
-      <figure class="hero-inset"><img src="assets/kente-skirt-set.webp" alt="A kente-print skirt set with matching head wrap and earrings" width="435" height="480"></figure>
-      <p class="hero-tag"><span class="weave-dot" aria-hidden="true"></span>Esther's work table</p>
-    </div>
-  </div>
-</section>
-
-<div class="weave" role="presentation"></div>
-
-<section class="sec crafts" aria-labelledby="crafts-title">
-  <div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">Shop by craft</p><h2 id="crafts-title">Two crafts, one pair of hands</h2></div></div>
-    <div class="craft-grid">
-      <a class="craft" href="#shop" data-shop-category="Handmade Crochet"><img src="assets/bag.webp" alt="" width="800" height="800" loading="lazy"><span class="craft-text"><span class="craft-kicker">Bags, hats &amp; scarves</span><span class="craft-name">Handmade crochet</span><span class="craft-link">Shop crochet <span aria-hidden="true">→</span></span></span></a>
-      <a class="craft craft--print" href="#shop" data-shop-category="Sewn African Fabrics"><img src="assets/kente-skirt-set.webp" alt="" width="435" height="480" loading="lazy"><span class="craft-text"><span class="craft-kicker">Dresses, skirts &amp; shirts</span><span class="craft-name">Sewn African fabrics</span><span class="craft-link">Shop African wear <span aria-hidden="true">→</span></span></span></a>
-      <a class="craft" href="#custom"><img src="assets/custom-piece.jpg" alt="" width="1000" height="1000" loading="lazy"><span class="craft-text"><span class="craft-kicker">Your idea, Esther's hands</span><span class="craft-name">Custom pieces</span><span class="craft-link">How it works <span aria-hidden="true">→</span></span></span></a>
+    <button class="tile tile--feature" type="button" id="featureTile" aria-label="Loading a featured piece" disabled>
+      <span class="tag">Just added</span>
+      <img id="featureImg" alt="" hidden>
+      <span class="feature-pill" id="featurePill" hidden><span><b id="featureName"></b><span id="featureMeta"></span></span><span class="round" aria-hidden="true"><svg class="i"><use href="#arrow"/></svg></span></span>
+    </button>
+    <a class="tile tile--cat shade" href="#shop" data-shop-category="Sewn African Fabrics">
+      <img src="assets/tile-african-wear.webp" alt="" width="900" height="1350" loading="lazy">
+      <span class="tile-row"><span><span class="tile-title">African wear</span><span class="tile-sub">Dresses, skirts and shirts</span></span><span class="round" aria-hidden="true"><svg class="i"><use href="#arrow"/></svg></span></span>
+    </a>
+    <div class="tile tile--count">
+      <p class="tile-title">Made by one pair of hands</p>
+      <p><strong id="pieceCount">–</strong><span>pieces in the collection</span></p>
     </div>
   </div>
+  <div class="marquee" aria-hidden="true"><div><span>Crochet bags</span><span>Wax-print dresses</span><span>Fabric by the yard</span><span>Bucket hats</span><span>Made to order</span><span>Kente cloth</span><span>Crochet tops</span><span>Your size, your colours</span><span>Crochet bags</span><span>Wax-print dresses</span><span>Fabric by the yard</span><span>Bucket hats</span><span>Made to order</span><span>Kente cloth</span><span>Crochet tops</span><span>Your size, your colours</span></div></div>
 </section>
 
-<section class="sec shop" id="shop" aria-labelledby="shop-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div><p class="eyebrow">The collection</p><h2 id="shop-title">Thread, fabric &amp; craft</h2></div>
-      <p class="sub">Ready-to-ship pieces and fabrics. For something made to measure, <button class="link-button" type="button" id="openCustomRequest">request a custom piece</button>.</p>
-    </div>
-    <p id="checkoutStatus" class="checkout-status" role="status">Checking online checkout availability...</p>
-    <div class="toolbar">
-      <div class="filters" role="group" aria-label="Filter products" id="filters"></div>
+<section class="sec shop wrap" id="shop" aria-labelledby="shop-title">
+  <div class="section-head">
+    <div><h2 id="shop-title">The collection</h2><p class="sub">Ready-to-ship pieces, made-to-order clothing and fabric sold by the yard, meter or bolt. For something made to measure, <button class="link-button" type="button" id="openCustomRequest">request a custom piece</button>.</p></div>
+  </div>
+  <p id="checkoutStatus" class="checkout-status" role="status">Checking online checkout availability...</p>
+  <div class="toolbar">
+    <div class="filters" role="group" aria-label="Filter products" id="filters"></div>
+    <div class="shop-bar__controls">
+      <label class="shop-search"><span class="sr">Search the collection</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="shopSearch" type="search" placeholder="Search pieces" autocomplete="off" maxlength="80"></label>
       <details class="refine">
         <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Refine<span class="refine-count" id="refineCount" hidden></span></summary>
         <div class="shop-refinements" role="group" aria-label="Refine products">
           <label>Size<select id="filterSize"><option value="">All sizes</option></select></label>
           <label>Availability<select id="filterAvailability"><option value="">All availability</option><option value="ready">Ready to ship in stock</option><option value="custom">Custom-made</option></select></label>
           <label>Fabric type<select id="filterFabric"><option value="">All fabric types</option></select></label>
+          <label>Sort<select id="shopSort"><option value="featured">Featured</option><option value="available">In stock first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name A–Z</option></select></label>
           <button class="detail-button" id="clearRefinements" type="button">Clear filters</button>
         </div>
       </details>
     </div>
-    <div class="shop-bar">
-      <p id="filterResult" class="result-count" role="status" aria-live="polite">Loading the collection…</p>
-      <div class="shop-bar__controls">
-        <label class="shop-search"><span class="sr">Search the collection</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="shopSearch" type="search" placeholder="Search pieces" autocomplete="off" maxlength="80"></label>
-        <label class="shop-sort"><span>Sort</span><select id="shopSort"><option value="featured">Featured</option><option value="available">In stock first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name A–Z</option></select></label>
-      </div>
-    </div>
-    <div class="grid" id="products" aria-busy="true"><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article></div>
+  </div>
+  <p id="filterResult" class="result-count" role="status" aria-live="polite">Loading the collection…</p>
+  <div class="grid" id="products" aria-busy="true"><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article><article class="prod prod-skeleton" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></article></div>
+</section>
+
+<section class="wrap cats-sec" aria-labelledby="cats-title">
+  <div class="section-head"><div><h2 id="cats-title">Shop by category</h2></div><a class="btn btn--dark" href="#shop" data-shop-category="All">Browse everything <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+  <div class="cats">
+    <a class="tile cat shade" href="#shop" data-shop-category="Handmade Crochet"><img src="assets/cat-crochet.webp" alt="" width="1000" height="1500" loading="lazy"><span class="tile-row"><span><span class="tile-title">Crochet</span><span class="tile-sub">Bags, tops, hats and scarves</span></span><span class="round" aria-hidden="true"><svg class="i"><use href="#arrow"/></svg></span></span></a>
+    <a class="tile cat shade" href="#shop" data-shop-category="Sewn African Fabrics"><img src="assets/cat-african-wear.webp" alt="" width="900" height="1350" loading="lazy"><span class="tile-row"><span><span class="tile-title">African wear</span><span class="tile-sub">Dresses, skirts and shirts</span></span><span class="round" aria-hidden="true"><svg class="i"><use href="#arrow"/></svg></span></span></a>
+    <a class="tile cat shade" href="#shop" data-shop-category="Unsewn African Fabrics"><img src="assets/cat-fabrics.webp" alt="" width="900" height="600" loading="lazy"><span class="tile-row"><span><span class="tile-title">Fabrics</span><span class="tile-sub">Wax print and kente by the yard</span></span><span class="round" aria-hidden="true"><svg class="i"><use href="#arrow"/></svg></span></span></a>
   </div>
 </section>
 
-<section class="sec custom" id="custom" aria-labelledby="custom-title">
+<section class="sec dark custom" id="custom" aria-labelledby="custom-title">
   <div class="wrap custom-grid">
-    <div class="custom-intro">
-      <p class="eyebrow eyebrow--light">Made for you</p>
-      <h2 id="custom-title">Your idea, made by hand</h2>
-      <p>Want a different size, your favourite colours or a fabric you love? Tell Esther what you have in mind and she'll make it for you.</p>
-      <button class="btn btn--lg btn--gold" type="button" data-open-custom-request>Request a custom piece</button>
-    </div>
-    <ol class="steps">
-      <li><span class="step-n" aria-hidden="true">01</span><h3>Share your idea</h3><p>Describe the piece, add your measurements and attach inspiration photos or videos.</p></li>
-      <li><span class="step-n" aria-hidden="true">02</span><h3>Agree the details</h3><p>Esther replies about fabric, timing and price. Nothing is charged until you agree.</p></li>
-      <li><span class="step-n" aria-hidden="true">03</span><h3>Made &amp; delivered</h3><p>Your piece is crocheted or sewn by hand, then shipped to you in the US or Canada.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="sec story" id="about" aria-labelledby="about-title">
-  <div class="wrap story-grid">
-    <figure class="story-art"><img src="assets/knitting.webp" alt="A maker crocheting a swatch of white yarn with a hook" width="800" height="800" loading="lazy"></figure>
-    <div class="story-copy">
-      <p class="eyebrow">Our story</p>
-      <h2 id="about-title">Hi, I'm Esther</h2>
-      <p class="story-lead">I picked up my first crochet hook to make a blanket for a friend's baby, and I haven't put it down since.</p>
-      <p>Now I crochet and sew small-batch pieces at my kitchen table, usually with a cup of tea going cold beside me. I bring the texture of handmade crochet together with the colour and character of African fabrics, offering both sewn pieces and unsewn fabrics by the yard, meter, or bolt.</p>
-      <div class="workshop" aria-label="From the workshop">
-        <figure><img src="assets/workshop-machine-neutral.webp" alt="A sewing machine and fabric against a plain wall" width="800" height="1067" loading="lazy"></figure>
-        <figure><img src="assets/workshop-tools-neutral.webp" alt="Scissors, thread and sewing tools on a light surface" width="800" height="534" loading="lazy"></figure>
-        <figure><img src="assets/workshop-yarn-neutral.webp" alt="A crochet hook resting on cream yarn" width="800" height="521" loading="lazy"></figure>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec reviews" aria-labelledby="reviews-title">
-  <div class="wrap review-card">
-    <svg class="quote-mark" viewBox="0 0 48 36" width="48" height="36" aria-hidden="true"><path d="M0 36V22C0 9 7 2 19 0l2 5c-7 2-10 6-10 12h9v19H0Zm27 0V22C27 9 34 2 46 0l2 5c-7 2-10 6-10 12h9v19H27Z" fill="currentColor"/></svg>
+    <figure class="custom-art"><img src="assets/custom-yarn-basket.webp" alt="A woven basket filled with colourful balls of yarn" width="1100" height="733" loading="lazy"><figcaption class="tag tag--dark">In the studio</figcaption></figure>
     <div>
-      <h2 id="reviews-title">Be the first to leave a review</h2>
-      <p>If you've bought a handmade piece from Esther, she'd love to hear what you think. Share your review with her on WhatsApp.</p>
-    </div>
-    <a class="btn btn--lg" id="reviewLink" href="#">Leave a review <span aria-hidden="true">↗</span></a>
-  </div>
-</section>
-
-<section class="sec care-sec" id="care" aria-labelledby="care-title">
-  <div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">Care guide</p><h2 id="care-title">Looking after handmade pieces</h2></div><p class="sub">Crochet and sewn fabrics need different care. Always check the instructions in each product's details.</p></div>
-    <div class="care">
-      <article><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M4 12h24l-2 14H6L4 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 18c3-2 5 2 8 0s5 2 8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 8c0-2 2-2 2-4M18 8c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Washing</h3><p>Hand wash in cool water with a gentle detergent. Press the water out. Never wring or twist.</p></article>
-      <article><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="17" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Machine wash</h3><p>Only if your piece is labelled machine washable. Use a mesh bag, a wool or delicate cycle and cold water.</p></article>
-      <article><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M4 22h24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M7 22c2-5 16-5 18 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 6v4M8 9l2 3M24 9l-2 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Drying</h3><p>Lay flat on a clean towel and reshape gently. Keep away from direct heat and sunlight. No tumble dryer.</p></article>
-      <article><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="5" y="16" width="22" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="9" width="16" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 21h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Storing</h3><p>Fold and store somewhere dry. Avoid hanging heavy blankets and bags, as they can stretch.</p></article>
+      <h2 id="custom-title">Made for you, from your idea</h2>
+      <p class="custom-lead">Want a different size, your favourite colours or a fabric you love? Tell Esther what you have in mind and she'll make it by hand.</p>
+      <ol class="steps">
+        <li><b>Share your idea</b><span>Describe the piece, add your measurements and attach inspiration photos or videos.</span></li>
+        <li><b>Agree the details</b><span>Esther replies about fabric, timing and price. Nothing is charged until you agree.</span></li>
+        <li><b>Made and delivered</b><span>Crocheted or sewn by hand, then shipped to you in the US or Canada.</span></li>
+      </ol>
+      <button class="btn btn--accent btn--lg" type="button" data-open-custom-request>Request a custom piece <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     </div>
   </div>
 </section>
 
+<section class="sec wrap story" id="about" aria-labelledby="about-title">
+  <div class="story-imgs">
+    <figure class="tile"><img src="assets/story-yarn-hooks.webp" alt="Crochet yarn and hooks on a wooden table" width="800" height="1200" loading="lazy"></figure>
+    <figure class="tile"><img src="assets/story-sewing-tools.webp" alt="Sewing tools laid on patterned fabric" width="900" height="598" loading="lazy"></figure>
+  </div>
+  <div>
+    <h2 id="about-title" class="sr">Our story</h2>
+    <blockquote>"I picked up my first crochet hook to make a blanket for a friend's baby, and I haven't put it down since."</blockquote>
+    <p>Hi, I'm Esther. I crochet and sew small-batch pieces at my kitchen table, usually with a cup of tea going cold beside me. I bring the texture of handmade crochet together with the colour and character of African fabrics, offering both sewn pieces and unsewn fabrics by the yard, meter, or bolt.</p>
+    <a class="btn btn--dark" href="#shop" data-shop-category="All">Shop Esther's work <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</section>
+
+<section class="wrap faq" id="care" aria-labelledby="faq-title">
+  <div>
+    <h2 id="faq-title">Good to know</h2>
+    <p>Still wondering about something? Message Esther and she'll reply personally. Bought a piece already? She'd love to hear what you think.</p>
+    <a class="btn btn--dark" id="reviewLink" href="#">Leave a review <span aria-hidden="true">↗</span></a>
+  </div>
+  <div>
+    <details open><summary>Where do you ship?<i aria-hidden="true"><svg class="i"><use href="#plus"/></svg></i></summary><p>Orders ship from the United States to addresses in the US and Canada. Shipping is calculated at checkout, and Canadian import duties and brokerage may be due on delivery.</p></details>
+    <details><summary>How is fabric sold?<i aria-hidden="true"><svg class="i"><use href="#plus"/></svg></i></summary><p>Unsewn African fabrics are listed by the yard, meter or bolt. Each listing shows its selling unit, price and how much is available.</p></details>
+    <details><summary>How do custom orders work?<i aria-hidden="true"><svg class="i"><use href="#plus"/></svg></i></summary><p>Send your idea and measurements. Esther replies to agree fabric, timing and price before any work starts, and nothing is charged until you agree.</p></details>
+    <details><summary>How do I wash handmade pieces?<i aria-hidden="true"><svg class="i"><use href="#plus"/></svg></i></summary><p>Hand wash in cool water with a gentle detergent and press the water out; never wring or twist. Only machine wash pieces labelled machine washable, in a mesh bag on a cold delicate cycle. Always check each product's care notes.</p></details>
+    <details><summary>How should I dry and store them?<i aria-hidden="true"><svg class="i"><use href="#plus"/></svg></i></summary><p>Lay flat on a clean towel and reshape gently, away from direct heat and sunlight. No tumble dryer. Fold and store somewhere dry, and avoid hanging heavy blankets and bags, as they can stretch.</p></details>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
-  <div class="weave weave--thin" role="presentation"></div>
-  <div class="wrap foot-grid">
-    <div class="foot-brand"><svg class="logo-lockup footer-logo" viewBox="0 0 264 64" width="206" height="50" role="img" aria-label="Thread & Heritage by Esther"><use href="#logo"/></svg><p>Handmade crochet, sewn African-fabric pieces, and unsewn fabrics. Made with care in every stitch and seam.</p></div>
-    <div><h3>Contact</h3><p><a id="fWa" href="#">WhatsApp</a><br><a id="fMail" href="#">Email</a></p></div>
-    <div><h3>Follow</h3><p><a id="fIg" href="#">Instagram</a><br><a id="fFb" href="#">Facebook</a></p></div>
-    <div><h3>Policies</h3><p><button class="policy-link" type="button" data-policy="content">Content policy</button><br><button class="policy-link" type="button" data-policy="refund">Refund policy</button><br><button class="policy-link" type="button" data-policy="privacy">Privacy policy</button></p></div>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand"><a href="#main" class="brand" aria-label="Thread &amp; Heritage by Esther, back to top"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span class="wm">Thread<em>&amp;</em>Heritage<small>by Esther</small></span></a><p>Handmade crochet, sewn African-fabric pieces and unsewn fabrics. Made with care in every stitch and seam.</p></div>
+      <div><h3>Shop</h3><a href="#shop" data-shop-category="Handmade Crochet">Crochet</a><a href="#shop" data-shop-category="Sewn African Fabrics">African wear</a><a href="#shop" data-shop-category="Unsewn African Fabrics">Fabrics</a><a href="#custom">Custom orders</a></div>
+      <div><h3>Contact</h3><a id="fWa" href="#">WhatsApp</a><a id="fMail" href="#">Email</a><a id="fIg" href="#">Instagram</a><a id="fFb" href="#">Facebook</a></div>
+      <div><h3>Policies</h3><button class="policy-link" type="button" data-policy="content">Content policy</button><button class="policy-link" type="button" data-policy="refund">Refund policy</button><button class="policy-link" type="button" data-policy="privacy">Privacy policy</button></div>
+    </div>
+    <p class="foot-big" aria-hidden="true">Thread &amp; Heritage</p>
+    <p class="copy">&copy; <span id="yr"></span> Thread &amp; Heritage by Esther.</p>
   </div>
-  <p class="wrap copy">&copy; <span id="yr"></span> Thread &amp; Heritage by Esther.</p>
 </footer>
 
 <div class="toast" id="cartToast" role="status" aria-live="polite" hidden><span id="cartToastText"></span><button type="button" class="toast-action" id="cartToastView">View cart</button></div>
@@ -276,20 +264,22 @@
 
 <div class="chat-teaser" id="chatTeaser" hidden><button type="button" class="chat-teaser__text" id="chatTeaserOpen"></button><button type="button" class="chat-teaser__close" id="chatTeaserClose" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="chatPanel" aria-label="Chat with Thread & Heritage by Esther">
-  <svg class="chat-fab__open" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-.9 0-1.8-.1-2.6-.3L4.5 20l1.3-3.6C4.1 15 3 13 3 10.6 3 6.4 7 3 12 3z"/><circle cx="8.5" cy="10.6" r="1.2" fill="#17372f"/><circle cx="12" cy="10.6" r="1.2" fill="#17372f"/><circle cx="15.5" cy="10.6" r="1.2" fill="#17372f"/></svg>
-  <svg class="chat-fab__close" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <span class="chat-fab__dot" aria-hidden="true"></span>
+  <svg class="chat-fab__open" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.6A8.5 8.5 0 1 1 21 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+  <svg class="chat-fab__close" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button>
 <section class="chat" id="chatPanel" role="dialog" aria-label="Chat with Thread & Heritage by Esther" hidden>
   <header class="chat-head">
-    <span class="chat-avatar" aria-hidden="true"><img src="favicon.svg" alt="" width="40" height="40"></span>
+    <span class="chat-avatar" aria-hidden="true"><svg class="mark"><use href="#mark"/></svg></span>
     <div class="chat-head__text"><strong>Thread &amp; Heritage</strong><span id="chatSubtitle">Prepared answers about the shop</span></div>
-    <label class="chat-lang"><span class="sr" id="chatLanguageLabel">Language</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><select id="chatLanguage"><option value="en" lang="en">EN</option><option value="fr" lang="fr">FR</option><option value="es" lang="es">ES</option><option value="sw" lang="sw">SW</option></select></label>
+    <label class="chat-lang"><span class="sr" id="chatLanguageLabel">Language</span><select id="chatLanguage"><option value="en" lang="en">EN</option><option value="fr" lang="fr">FR</option><option value="es" lang="es">ES</option><option value="sw" lang="sw">SW</option></select></label>
     <button type="button" class="chat-icon-btn" id="chatRestart" aria-label="Start a new chat"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </header>
   <span class="sr" id="chatLanguageStatus" role="status" aria-live="polite"></span>
   <div class="log" id="chatLog" role="log" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
-  <form id="chatForm"><label class="sr" id="chatInputLabel" for="chatIn">Your message</label><input id="chatIn" autocomplete="off" maxlength="300" enterkeyhint="send" placeholder="Type a question..."><button class="chat-send" id="chatSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button></form>
+  <form id="chatForm"><label class="sr" id="chatInputLabel" for="chatIn">Your message</label><input id="chatIn" autocomplete="off" maxlength="300" enterkeyhint="send" placeholder="Type a question..."><button class="chat-send" id="chatSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+  <p class="chat-note">Prepared answers. For anything else, message Esther directly.</p>
 </section>
 
 <script src="config.js"></script>

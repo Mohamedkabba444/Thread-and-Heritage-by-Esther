@@ -24,7 +24,7 @@ function render(){
     row.append(text,remove);items.append(row);
   }
   if(!count)items.textContent="Your cart is empty.";
-  $("#cartCount").textContent=`(${count})`;
+  $("#cartCount").textContent=String(count);$("#cartCount").classList?.toggle("is-on",count>0);
   $("#startCheckout").disabled=!count||Boolean(active)||preparing;
 }
 window.addEventListener("store-catalog-loaded",event=>{products=event.detail;render();});

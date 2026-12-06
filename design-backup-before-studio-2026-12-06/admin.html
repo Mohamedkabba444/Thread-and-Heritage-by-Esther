@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Manage your shop | Thread &amp; Heritage by Esther</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin">
+<div class="weave-line" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Shop admin">
+    <a href="/admin" class="sidebar__brand">
+      <img src="/favicon.svg" width="36" height="36" alt="">
+      <span><strong>Thread &amp; Heritage</strong><small>Shop admin</small></span>
+    </a>
+    <nav class="sidenav" aria-label="Admin sections">
+      <p class="sidenav__label">Manage</p>
+      <a href="#products" data-nav="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10"/></svg><span class="nav-text">Products</span><span class="nav-count" id="navProductCount"></span></a>
+      <a href="#orders" data-nav="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z M9 7a3 3 0 0 1 6 0"/></svg><span class="nav-text">Orders</span></a>
+      <a href="#requests" data-nav="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9h8 M8 12h5"/></svg><span class="nav-text"><span class="nav-long">Custom requests</span><span class="nav-short">Requests</span></span></a>
+      <p class="sidenav__label">Account</p>
+      <a href="#security" data-nav="security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2 M5 10h14v10H5z M12 14v3"/></svg><span class="nav-text"><span class="nav-long">Password &amp; security</span><span class="nav-short">Security</span></span></a>
+    </nav>
+    <div class="sidebar__foot">
+      <a class="sidebar__action" href="/" target="_blank" rel="noopener" aria-label="View shop (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6"/></svg><span>View shop<span class="sr-only"> (opens in a new tab)</span></span></a>
+      <button type="button" class="sidebar__action" id="logout" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"/></svg><span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Products -->
+    <section data-view="products" aria-labelledby="productsTitle">
+      <div id="productListPanel">
+        <header class="page-header">
+          <div><p class="page-header__eyebrow" id="greeting">Welcome back</p><h1 id="productsTitle">Products</h1><p class="page-header__meta" id="catalogCount">Loading…</p></div>
+          <button class="btn" type="button" id="newProduct"><span aria-hidden="true">+</span> Add product</button>
+        </header>
+        <p id="adminMessage" class="banner banner--critical" role="alert"></p>
+        <div class="stats" id="productStats" role="group" aria-label="Product summary. Choose one to filter the list.">
+          <button type="button" class="stat" data-stock-filter="ready"><span class="stat__label">In stock</span><span class="stat__value" id="statReady">–</span><span class="stat__hint">Ready to ship now</span></button>
+          <button type="button" class="stat stat--warning" data-stock-filter="low"><span class="stat__label">Running low</span><span class="stat__value" id="statLow">–</span><span class="stat__hint">2 or fewer left</span></button>
+          <button type="button" class="stat stat--critical" data-stock-filter="soldout"><span class="stat__label">Sold out</span><span class="stat__value" id="statSoldout">–</span><span class="stat__hint">Restock or remove</span></button>
+          <button type="button" class="stat stat--info" data-stock-filter="shipping"><span class="stat__label">Needs shipping size</span><span class="stat__value" id="statShipping">–</span><span class="stat__hint">Can't be bought online yet</span></button>
+        </div>
+        <div class="card">
+          <div class="card__header list-toolbar">
+            <div class="tabs" role="group" aria-label="Show products">
+              <button type="button" class="tab" data-stock-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="tab" data-stock-filter="ready" aria-pressed="false">In stock</button>
+              <button type="button" class="tab" data-stock-filter="low" aria-pressed="false">Running low</button>
+              <button type="button" class="tab" data-stock-filter="soldout" aria-pressed="false">Sold out</button>
+              <button type="button" class="tab" data-stock-filter="custom" aria-pressed="false">Made to order</button>
+              <button type="button" class="tab" data-stock-filter="shipping" aria-pressed="false">Needs shipping size</button>
+            </div>
+            <div class="field search-field">
+              <label class="sr-only" for="productSearch">Search products</label>
+              <input class="input" id="productSearch" type="search" placeholder="Search products" autocomplete="off">
+            </div>
+          </div>
+          <div id="adminProducts" class="product-list" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div id="productFormPanel" hidden>
+        <header class="page-header">
+          <div>
+            <button class="btn btn--plain btn--sm back-link" type="button" id="backToProducts"><span aria-hidden="true">←</span> Products</button>
+            <h1 id="formTitle">Add a product</h1>
+          </div>
+        </header>
+        <form id="productForm" class="form-layout" novalidate>
+          <div class="form-main">
+            <section class="card"><div class="card__header"><h2 class="card__title">Basics</h2></div><div class="card__body form-grid">
+              <div class="field span-2"><label for="name">Name</label><input class="input" id="name" name="name" maxlength="100" required></div>
+              <div class="field"><label for="category">Category</label><select class="select" id="category" name="category" required><option value="Handmade Crochet">Handmade crochet</option><option value="Sewn African Fabrics">Sewn African fabrics</option><option value="Unsewn African Fabrics">Unsewn African fabrics</option></select></div>
+              <div class="field"><label for="cat">Collection / product type</label><input class="input" id="cat" name="cat" maxlength="60" placeholder="e.g. Blankets or African Wear" required></div>
+              <div class="field span-2"><label for="desc">Description</label><textarea class="textarea" id="desc" name="desc" rows="4" maxlength="500" required></textarea><p class="help">Up to 500 characters. Shown on the product card and details.</p></div>
+            </div></section>
+
+            <section class="card"><div class="card__header"><div><h2 class="card__title">Photos</h2><p class="card__subtitle">Up to 8 JPG, PNG or WebP photos, 5 MB each. The first photo is the cover.</p></div></div><div class="card__body">
+              <label class="dropzone" for="photos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4-4 3 3 5-5 4 4 M4 4h16v16H4z"/></svg>
+                <span><strong>Choose photos</strong> or drag them here</span>
+                <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+              </label>
+              <div class="admin-photos" id="photoList" role="list" aria-label="Selected product photos"></div>
+              <div class="field"><label for="alt">Photo description <span class="optional">(optional)</span></label><input class="input" id="alt" name="alt" maxlength="160"><p class="help">Describe the product for visitors who use screen readers.</p></div>
+            </div></section>
+
+            <section class="card" aria-labelledby="videoTitle"><div class="card__header"><div><h2 class="card__title" id="videoTitle">Video <span class="optional">(optional)</span></h2><p class="card__subtitle">One short clip showing the piece moving, worn or up close. MP4, MOV or WebM, up to 50 MB.</p></div></div><div class="card__body">
+              <label class="dropzone dropzone--video" for="videoFile" id="videoDropzone">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v12H4z M15 10l5-3v10l-5-3"/></svg>
+                <span><strong>Choose a video</strong> or drag it here</span>
+                <input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+              </label>
+              <div class="admin-video" id="videoPreview" hidden>
+                <video id="videoPlayer" controls playsinline preload="metadata" muted></video>
+                <div class="admin-video__info"><p class="admin-video__name" id="videoName"></p><p class="help" id="videoMeta"></p>
+                  <div class="admin-video__actions"><button class="btn btn--secondary btn--sm" type="button" id="replaceVideo">Replace</button><button class="btn btn--critical-outline btn--sm" type="button" id="removeVideo">Remove video</button></div>
+                </div>
+              </div>
+              <div class="upload-progress" id="videoProgress" hidden><span id="videoProgressBar"></span></div>
+              <p class="help">Keep it under a minute. iPhone tip: Settings › Camera › Formats › <em>Most Compatible</em> makes videos that play on every device.</p>
+            </div></section>
+
+            <section class="card"><div class="card__header"><h2 class="card__title">Details</h2></div><div class="card__body form-grid">
+              <div class="field"><label for="materials">Materials summary</label><input class="input" id="materials" name="materials" maxlength="200" required></div>
+              <div class="field"><label for="fibre">Materials detail</label><input class="input" id="fibre" name="fibre" maxlength="200" required></div>
+              <div class="field"><label for="fabricType">Fabric type <span class="optional">(optional)</span></label><input class="input" id="fabricType" name="fabricType" maxlength="100" placeholder="e.g. Ankara or Kente"><p class="help">Use consistent names so customers can filter by fabric type.</p></div>
+              <div class="field"><label for="size">Size</label><input class="input" id="size" name="size" maxlength="200" required></div>
+              <div class="field"><label for="gender">Intended wearer <span class="optional">(optional)</span></label><input class="input" id="gender" name="gender" maxlength="100" placeholder="e.g. Women, Men or Unisex"></div>
+              <div class="field"><label for="allergens">Allergens</label><input class="input" id="allergens" name="allergens" maxlength="200" required></div>
+              <div class="field span-2"><label for="care">Care</label><textarea class="textarea" id="care" name="care" rows="2" maxlength="300" required></textarea></div>
+            </div></section>
+          </div>
+
+          <div class="form-side">
+            <section class="card"><div class="card__header"><h2 class="card__title">Pricing &amp; stock</h2></div><div class="card__body stack">
+              <div class="field"><label for="unit">Selling unit</label><select class="select" id="unit" name="unit" required><option value="piece">Piece</option></select><p class="help" id="unitHelp">Price and inventory are counted in this unit.</p></div>
+              <div class="field"><label for="price">Price per unit ($)</label><input class="input" id="price" name="price" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required></div>
+              <div class="field"><label for="quantity">Available quantity</label><input class="input" id="quantity" name="quantity" type="number" inputmode="numeric" min="0" max="1000000" step="1" required></div>
+              <fieldset class="fieldset">
+                <legend class="field-label">How it's sold</legend>
+                <label class="checkbox"><input type="checkbox" name="fulfillment" value="Ready-to-Ship" checked> Ready to ship</label>
+                <label class="checkbox"><input type="checkbox" name="fulfillment" value="Custom-Made"> Custom-made to order</label>
+                <p class="help">Quantity is stock ready to ship now. Custom-made items are not added to checkout.</p>
+              </fieldset>
+            </div></section>
+
+            <section class="card" aria-labelledby="packageTitle"><div class="card__header"><div><h2 class="card__title" id="packageTitle">Shipping package</h2><p class="card__subtitle">The packed size of one item. Needed before customers can buy it online.</p></div></div><div class="card__body package-grid">
+              <div class="field"><label for="packageWeight">Packed weight (pounds)</label><div class="unit-input"><input class="input" id="packageWeight" name="packageWeight" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 1.5" aria-describedby="packageHelp"><span class="unit" aria-hidden="true">lb</span></div></div>
+              <div class="field"><label for="packageLength">Length (inches)</label><div class="unit-input"><input class="input" id="packageLength" name="packageLength" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 10" aria-describedby="packageHelp"><span class="unit" aria-hidden="true">in</span></div></div>
+              <div class="field"><label for="packageWidth">Width (inches)</label><div class="unit-input"><input class="input" id="packageWidth" name="packageWidth" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 8" aria-describedby="packageHelp"><span class="unit" aria-hidden="true">in</span></div></div>
+              <div class="field"><label for="packageHeight">Height (inches)</label><div class="unit-input"><input class="input" id="packageHeight" name="packageHeight" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 3" aria-describedby="packageHelp"><span class="unit" aria-hidden="true">in</span></div></div>
+              <p class="help span-2" id="packageHelp">Type just the number. You can also paste something like <em>1 lb, 10 × 8 × 3 in</em> into any box and it fills all four. Leave all four blank if you don't know them yet.</p>
+            </div></section>
+          </div>
+
+          <div class="savebar">
+            <p id="formMessage" class="savebar__message" role="alert"></p>
+            <button class="btn btn--secondary" type="button" id="cancelEdit">Cancel</button>
+            <button class="btn" type="submit" id="saveProduct">Add product</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section data-view="orders" aria-labelledby="ordersTitle" hidden>
+      <header class="page-header">
+        <div><h1 id="ordersTitle">Orders</h1><p class="page-header__meta">Mark an order shipped with its tracking number to email the customer. Correcting tracking sends an updated email.</p></div>
+        <button class="btn btn--secondary" type="button" id="ordersRefresh">Refresh</button>
+      </header>
+      <p id="ordersMessage" class="banner banner--info" role="status" aria-live="polite"></p>
+      <div id="orderList" class="record-list"></div>
+      <div class="pagination"><button class="btn btn--secondary btn--sm" type="button" id="ordersPrevious" disabled>← Previous</button><button class="btn btn--secondary btn--sm" type="button" id="ordersNext" disabled>Next →</button></div>
+    </section>
+
+    <!-- Custom requests -->
+    <section data-view="requests" aria-labelledby="requestsTitle" hidden>
+      <header class="page-header">
+        <div><h1 id="requestsTitle">Custom requests</h1><p class="page-header__meta">Requests and attachments are private. Email drafts open in your mail app for you to review and send.</p></div>
+      </header>
+      <p id="requestsMessage" class="banner banner--info" role="status" aria-live="polite"></p>
+      <div id="requestList" class="record-list"></div>
+      <div class="pagination"><button class="btn btn--secondary btn--sm" type="button" id="requestsPrevious" disabled>← Previous</button><button class="btn btn--secondary btn--sm" type="button" id="requestsNext" disabled>Next →</button></div>
+    </section>
+
+    <!-- Security -->
+    <section data-view="security" aria-labelledby="securityTitle" hidden>
+      <header class="page-header"><div><h1 id="securityTitle">Password &amp; security</h1><p class="page-header__meta" id="passwordChanged">&nbsp;</p></div></header>
+      <div class="security-layout">
+        <section class="card" aria-labelledby="changeTitle">
+          <div class="card__header"><div><h2 class="card__title" id="changeTitle">Change password</h2><p class="card__subtitle">You'll stay signed in here. Every other device will be signed out.</p></div></div>
+          <form id="passwordForm" class="card__body stack" novalidate>
+            <div class="field">
+              <label for="currentPassword">Current password</label>
+              <div class="input-group">
+                <input class="input" id="currentPassword" type="password" autocomplete="current-password" required maxlength="1024">
+                <button class="btn btn--plain btn--sm reveal-toggle" type="button" data-toggle-password="currentPassword" aria-controls="currentPassword" aria-pressed="false">Show</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="newPassword">New password</label>
+              <div class="input-group">
+                <input class="input" id="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="256" aria-describedby="newPasswordHelp newPasswordStrength">
+                <button class="btn btn--plain btn--sm reveal-toggle" type="button" data-toggle-password="newPassword" aria-controls="newPassword" aria-pressed="false">Show</button>
+              </div>
+              <div class="strength" data-strength-for="newPassword" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <p class="help" id="newPasswordHelp">At least 12 characters. A short phrase of unrelated words works well.</p>
+              <p class="help strength-label" id="newPasswordStrength" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirm new password</label>
+              <input class="input" id="confirmPassword" type="password" autocomplete="new-password" required maxlength="256">
+            </div>
+            <p class="banner banner--critical" id="passwordMessage" role="alert"></p>
+            <div><button class="btn" type="submit">Update password</button></div>
+          </form>
+        </section>
+        <aside class="card tips" aria-labelledby="tipsTitle">
+          <div class="card__body">
+            <h2 class="card__title" id="tipsTitle">Keeping the shop safe</h2>
+            <ul>
+              <li>Use a password you don't use anywhere else. A password manager makes this easy.</li>
+              <li>Sign out when you use a shared or public computer. You are also signed out when the browser closes, after 30 minutes without activity, and after 8 hours at most.</li>
+              <li>After 10 wrong attempts, sign-in pauses for 10 minutes.</li>
+              <li>If you forget your password, whoever runs the server can reset it with <code>npm run admin:reset</code>.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <form method="dialog">
+    <h2 id="confirmTitle">Remove product?</h2>
+    <p id="confirmBody"></p>
+    <div class="confirm__actions"><button class="btn btn--secondary" value="cancel">Cancel</button><button class="btn btn--critical" value="confirm" id="confirmOk">Remove</button></div>
+  </form>
+</dialog>
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Create your admin password | Thread &amp; Heritage by Esther</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,600;9..144,1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/admin.css">
+</head>
+<body class="auth">
+<div class="auth-layout">
+<aside class="auth-art" aria-hidden="true">
+  <div class="auth-art__weave"></div>
+  <div class="auth-art__copy">
+    <p class="auth-art__eyebrow">Thread &amp; Heritage · Shop admin</p>
+    <p class="auth-art__quote">Every stitch and seam, <em>looked after in one place.</em></p>
+    <ul class="auth-art__list"><li>Products &amp; stock</li><li>Orders &amp; shipping</li><li>Custom requests</li></ul>
+  </div>
+  <img src="/assets/hero-craft.webp" alt="" width="640" height="800">
+</aside>
+<main class="auth-shell">
+  <a href="/" class="auth-brand"><img src="/logo.svg" width="206" height="50" alt="Thread &amp; Heritage by Esther, back to the shop"></a>
+  <section class="card auth-card" aria-labelledby="authTitle">
+    <div class="card__body">
+      <p class="auth-eyebrow">Welcome · first-time setup</p>
+      <h1 id="authTitle">Create your admin password</h1>
+      <p class="auth-lead">This password protects your products, orders and customers' details. You'll use it every time you sign in.</p>
+      <form id="setupForm" class="stack" novalidate>
+        <div class="field">
+          <label for="setupCode">Setup code</label>
+          <input class="input" id="setupCode" name="setupCode" autocomplete="one-time-code" spellcheck="false" autocapitalize="off" required maxlength="128" aria-describedby="setupCodeHelp">
+          <p class="help" id="setupCodeHelp">A one-time code shown in the server console when the shop started. It makes sure only you can create this password.</p>
+        </div>
+        <div class="field">
+          <label for="newPassword">New password</label>
+          <div class="input-group">
+            <input class="input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="256" aria-describedby="newPasswordHelp newPasswordStrength">
+            <button class="btn btn--plain btn--sm reveal-toggle" type="button" data-toggle-password="newPassword" aria-controls="newPassword" aria-pressed="false">Show</button>
+          </div>
+          <div class="strength" data-strength-for="newPassword" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <p class="help" id="newPasswordHelp">At least 12 characters. A short phrase of unrelated words is strong and easy to remember, like <em>teal yarn harbour lamp</em>.</p>
+          <p class="help strength-label" id="newPasswordStrength" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm new password</label>
+          <input class="input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required maxlength="256">
+        </div>
+        <p class="banner banner--critical" id="setupMessage" role="alert"></p>
+        <button class="btn btn--block" type="submit">Create password and continue</button>
+      </form>
+    </div>
+  </section>
+  <p class="auth-foot">Your password is stored only as a secure, one-way hash. Nobody, including the site's developer, can read it.</p>
+</main>
+</div>
+<script src="/admin.js"></script>
+</body>
+</html>
