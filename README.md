@@ -13,7 +13,7 @@ npm start
 
 Open [http://localhost:4173](http://localhost:4173). Set `PORT` to use another port.
 
-`ADMIN_ORIGIN` also sets the public address used in the homepage's canonical link, link-preview tags (`og:url`, `og:image`) and structured data. Set it to the live HTTPS origin, such as `https://example.com`, so shared links show the correct preview image (`assets/og-image.jpg`).
+`ADMIN_ORIGIN` also sets the public address used in the homepage's canonical link, link-preview tags (`og:url`, `og:image`) and structured data. Set it to the live HTTPS origin, such as `https://example.com`, so shared links show the correct preview image (`assets/og-image-v2.jpg`).
 
 ## Configure the site
 
@@ -39,7 +39,16 @@ $env:SMTP_FROM = '<verified-sender-address>'
 
 Custom requests and their attachments are stored in a separate SQLite database, defaulting to `catalog.json.requests.sqlite` alongside the catalog. Set `CUSTOM_REQUEST_DB` to an absolute path in an access-restricted, persistent directory outside the web root if needed. Protect the database and its `-wal`/`-shm` files, back it up with SQLite-aware tools, and establish retention and deletion procedures for customer details and attachments. It is not served as a static file. The admin downloads attachments as files; treat them as untrusted. Existing requests remain viewable when email is disabled, but notification retries require the SMTP configuration.
 
-The workshop showcase uses illustrative photos, not Esther's own tools or workspace. Replace `assets/workshop-machine-neutral.jpg`, `assets/workshop-tools-neutral.jpg`, and `assets/workshop-yarn-neutral.jpg` with her photos when available, and update the image descriptions in `index.html` to match. The temporary photos are from Pexels: [sewing machine by Nur](https://www.pexels.com/photo/minimalist-setup-with-sewing-machine-on-wooden-table-36038131/), [sewing tools by Pavel Danilyuk](https://www.pexels.com/photo/flatlay-of-sewing-materials-6461491/), and [yarn and hook by Castorly Stock](https://www.pexels.com/photo/close-up-photo-of-ivory-yarn-3693230/), under the [Pexels License](https://www.pexels.com/license/). Remove the illustrative-photo note after replacing them.
+The site photos are temporary stock photos from Pexels (free under the [Pexels License](https://www.pexels.com/license/); credit not required), not Esther's own work. Replace them with her photos when available and update the image descriptions in `index.html` to match:
+
+- `hero-wax-print-dress.webp` (and `-800`): https://www.pexels.com/photo/30816993/
+- `tile-african-wear.webp`: https://www.pexels.com/photo/7702284/
+- `cat-crochet.webp` (also on the admin sign-in page): https://www.pexels.com/photo/30890472/
+- `cat-african-wear.webp`: https://www.pexels.com/photo/32433910/
+- `cat-fabrics.webp`: https://www.pexels.com/photo/8655023/
+- `custom-yarn-basket.webp`: https://www.pexels.com/photo/8931794/
+- `story-yarn-hooks.webp`: https://www.pexels.com/photo/39706753/
+- `story-sewing-tools.webp`: https://www.pexels.com/photo/1409218/
 
 ## Manage the catalog
 

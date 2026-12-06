@@ -2,7 +2,6 @@ node_modules/
 orders.json
 uploads/
 catalog.json
-catalog-before-sample-replacement.json
 catalog.json.*.tmp
 admin-credentials.json
 admin-credentials.json.*.tmp
@@ -12,4 +11,3 @@ product-images/
 *.sqlite-wal
 *.sqlite-shm
 product-videos/
-preview-data/

@@ -230,8 +230,8 @@ test("admin protects catalog changes and persists validated CRUD",async()=>{
     assert.equal((await call(url,{method:"PUT",headers:auth,body:JSON.stringify({...product,package:{...parcel,weight:1.001}})})).status,400);
     const packaged=await call(url,{method:"PUT",headers:auth,body:JSON.stringify({...product,package:parcel})});
     assert.equal(packaged.status,200);assert.deepEqual((await packaged.json()).package,parcel);
-    const jpeg=fs.readFileSync(path.join(__dirname,"..","assets","cot-blanket.jpg"));
-    const png=fs.readFileSync(path.join(__dirname,"..","assets","ankara-peplum-dress.png"));
+    const jpeg=fs.readFileSync(path.join(__dirname,"..","assets","og-image-v2.jpg"));
+    const png=fs.readFileSync(path.join(__dirname,"..","assets","apple-touch-icon.png"));
     const imageData=[`data:image/jpeg;base64,${jpeg.toString("base64")}`,`data:image/png;base64,${png.toString("base64")}`];
     assert.equal((await call(url,{method:"PUT",headers,body:JSON.stringify({...product,images:imageData})})).status,401);
     assert.equal((await call(url,{method:"PUT",headers:auth,body:JSON.stringify({...product,images:Array(9).fill(product.photo)})})).status,400);

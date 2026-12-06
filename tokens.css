@@ -94,7 +94,6 @@
 .input:focus-visible,.select:focus-visible,.textarea:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,79,31,.25)}
 .input[aria-invalid=true]{border-color:var(--critical)}
 .help{margin:0;font-size:var(--text-xs);color:var(--text-muted);line-height:1.5}
-.field-error{margin:0;font-size:var(--text-xs);color:var(--critical);font-weight:700}
 .input-group{position:relative;display:flex}
 .input-group .input{padding-right:84px}
 .input-group .reveal-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
@@ -112,8 +111,6 @@
 /* Inline banners for page-level messages */
 .banner{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface);font-size:var(--text-sm);line-height:1.5}
 .banner--info{background:var(--info-bg);border-color:#c5d6e3;color:#1f4766}
-.banner--success{background:var(--success-bg);border-color:#bfe0cd;color:#174f37}
-.banner--warning{background:var(--warning-bg);border-color:#efd9a8;color:#6b4600}
 .banner--critical{background:var(--critical-bg);border-color:#f0c4bf;color:#7d241e}
 .banner:empty{display:none}
 

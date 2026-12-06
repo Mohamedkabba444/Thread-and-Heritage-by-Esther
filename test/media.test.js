@@ -112,7 +112,7 @@ test("text files and the public catalog are compressed; private responses are no
     assert.equal(catalog.res.headers["content-encoding"],"br");
     assert.ok(Array.isArray(JSON.parse(zlib.brotliDecompressSync(catalog.body))));
     assert.equal((await get("/api/checkout/status","br")).res.headers["content-encoding"],undefined,"other API responses stay uncompressed");
-    assert.equal((await get("/assets/hero-craft.webp","br")).res.headers["content-encoding"],undefined,"images are already compressed");
+    assert.equal((await get("/assets/hero-wax-print-dress-800.webp","br")).res.headers["content-encoding"],undefined,"images are already compressed");
   }finally{if(child)await stop(child);fs.rmSync(dir,{recursive:true,force:true});}
 });
 
