@@ -181,7 +181,7 @@ fetch("/api/products",{headers:{"Accept":"application/json"}})
     show("All");
     fillHero();
   })
-  .catch(error=>{console.error(error);$("#products").removeAttribute("aria-busy");$("#filterResult").textContent="";$("#products").innerHTML=`<div class="empty-state"><h3>The collection could not be loaded</h3><p>Please check your connection and try again.</p><button class="btn" type="button" data-reload>Try again</button></div>`;$("#products [data-reload]").onclick=()=>location.reload();});
+  .catch(error=>{console.error(error);heroFallback();$("#products").removeAttribute("aria-busy");$("#filterResult").textContent="";$("#products").innerHTML=`<div class="empty-state"><h3>The collection could not be loaded</h3><p>Please check your connection and try again.</p><button class="btn" type="button" data-reload>Try again</button></div>`;$("#products [data-reload]").onclick=()=>location.reload();});
 
 /* Hero: the "Just added" tile shows the newest in-stock piece, and a count of the collection. */
 function fillHero(){
@@ -200,6 +200,19 @@ function fillHero(){
   $("#featurePill").hidden=false;
   tile.disabled=false;tile.setAttribute("aria-label",`Just added: ${p.name}, ${price}. View details`);
   tile.onclick=()=>openProductDetails(i);
+}
+/* If the collection cannot load, the feature tile points to custom orders instead of loading forever. */
+function heroFallback(){
+  const tile=$("#featureTile");
+  $("#featureImg").src="assets/custom-yarn-basket.webp";$("#featureImg").hidden=false;
+  tile.querySelector(".tag").textContent="Made for you";
+  $("#featureName").textContent="Request a custom piece";
+  $("#featureMeta").textContent="Your size, colours and fabric";
+  $("#featurePill").hidden=false;
+  tile.disabled=false;tile.setAttribute("aria-label","Request a custom piece");
+  tile.onclick=()=>openCustomRequest();
+  $("#pieceCount").textContent="∞";
+  $("#pieceCount").nextElementSibling.textContent="custom pieces, made to order";
 }
 $("#navSearch").onclick=()=>{
   $("#shop").scrollIntoView({behavior:reduceMotion?"auto":"smooth"});
@@ -291,6 +304,11 @@ $("#customForm").onsubmit=async event=>{
 /* contact links */
 $("#fWa").href=wa(); $("#fMail").href="mailto:"+SITE.email;
 $("#fIg").href=SITE.instagram; $("#fFb").href=SITE.facebook; $("#yr").textContent=new Date().getFullYear();
+/* Hide a social link until config.js has a real profile URL (not just the site's home page). */
+[[$("#fIg"),SITE.instagram],[$("#fFb"),SITE.facebook]].forEach(([link,url])=>{
+  let profile="";try{profile=new URL(url).pathname.replace(/\/+$/,"");}catch{}
+  link.hidden=!profile;
+});
 $("#reviewLink").href=wa("Hi Esther, I'd love to leave a review about a piece I've purchased.\n\nMy review:\n");
 $("#reviewLink").target="_blank";
 $("#reviewLink").rel="noopener";

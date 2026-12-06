@@ -73,7 +73,7 @@ test("public images revalidate while private pages and catalog responses remain 
     assert.equal((await fetch(origin+"/styles.css",{headers:{"If-None-Match":css.headers.get("etag")}})).status,304);
     const home=await (await fetch(origin+"/")).text();
     assert.ok(!home.includes("{{ORIGIN}}"));
-    assert.ok(home.includes(`<meta property="og:image" content="${origin}/assets/og-image.jpg">`));
+    assert.ok(home.includes(`<meta property="og:image" content="${origin}/assets/og-image-v2.jpg">`));
   }finally{if(child)await stop(child);fs.rmSync(dir,{recursive:true,force:true});}
 });
 

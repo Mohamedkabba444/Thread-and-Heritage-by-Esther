@@ -12,3 +12,4 @@ product-images/
 *.sqlite-wal
 *.sqlite-shm
 product-videos/
+preview-data/
